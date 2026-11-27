@@ -7,3 +7,6 @@ dist/
 .vercel/
 .sanity/
 .DS_Store
+
+# Lockfiles kept out until direct git push is available
+pnpm-lock.yaml

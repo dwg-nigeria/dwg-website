@@ -21,5 +21,6 @@
   },
   "devDependencies": {
     "pagefind": "^1.6.0"
-  }
+  },
+  "packageManager": "pnpm@10.28.0"
 }
