@@ -6,167 +6,167 @@
   "trailingSlash": true,
   "redirects": [
     {
-      "source": "/about-us",
+      "source": "/about-us/",
       "destination": "/about/",
       "permanent": true
     },
     {
-      "source": "/templates/about-us",
+      "source": "/templates/about-us/",
       "destination": "/about/",
       "permanent": true
     },
     {
-      "source": "/templates",
+      "source": "/templates/",
       "destination": "/about/",
       "permanent": true
     },
     {
-      "source": "/our-team",
+      "source": "/our-team/",
       "destination": "/about/leadership/",
       "permanent": true
     },
     {
-      "source": "/faqs",
+      "source": "/faqs/",
       "destination": "/about/faqs/",
       "permanent": true
     },
     {
-      "source": "/becoming-a-member",
+      "source": "/becoming-a-member/",
       "destination": "/members/join/",
       "permanent": true
     },
     {
-      "source": "/events-2/:path*",
+      "source": "/events-2/(.*)",
       "destination": "/events/",
       "permanent": true
     },
     {
-      "source": "/events-3",
+      "source": "/events-3/",
       "destination": "/events/",
       "permanent": true
     },
     {
-      "source": "/events/locations",
+      "source": "/events/locations/",
       "destination": "/events/",
       "permanent": true
     },
     {
-      "source": "/events/categories",
+      "source": "/events/categories/",
       "destination": "/events/",
       "permanent": true
     },
     {
-      "source": "/events/tags",
+      "source": "/events/tags/",
       "destination": "/events/",
       "permanent": true
     },
     {
-      "source": "/events/my-bookings",
+      "source": "/events/my-bookings/",
       "destination": "/events/",
       "permanent": true
     },
     {
-      "source": "/the-international-day-of-persons-with-disabilities-idpd",
+      "source": "/the-international-day-of-persons-with-disabilities-idpd/",
       "destination": "/events/",
       "permanent": true
     },
     {
-      "source": "/iwd-2024",
+      "source": "/iwd-2024/",
       "destination": "/events/",
       "permanent": true
     },
     {
-      "source": "/zero-discrimination-day",
+      "source": "/zero-discrimination-day/",
       "destination": "/events/",
       "permanent": true
     },
     {
-      "source": "/international-braille-day",
+      "source": "/international-braille-day/",
       "destination": "/news/international-braille-day/",
       "permanent": true
     },
     {
-      "source": "/international-day-for-education",
+      "source": "/international-day-for-education/",
       "destination": "/news/international-day-for-education/",
       "permanent": true
     },
     {
-      "source": "/jan-2024-coordination-meeting",
+      "source": "/jan-2024-coordination-meeting/",
       "destination": "/news/jan-2024-coordination-meeting/",
       "permanent": true
     },
     {
-      "source": "/dwg-multisectoral-report",
+      "source": "/dwg-multisectoral-report/",
       "destination": "/resources/dwg-multisectoral-report/",
       "permanent": true
     },
     {
-      "source": "/category/:path*",
+      "source": "/category/(.*)",
       "destination": "/news/",
       "permanent": true
     },
     {
-      "source": "/tag/:path*",
+      "source": "/tag/(.*)",
       "destination": "/news/",
       "permanent": true
     },
     {
-      "source": "/author/:path*",
+      "source": "/author/(.*)",
       "destination": "/about/",
       "permanent": true
     },
     {
-      "source": "/newsletter",
+      "source": "/newsletter/",
       "destination": "/contact/",
       "permanent": true
     },
     {
-      "source": "/donate-now",
+      "source": "/donate-now/",
       "destination": "/",
       "permanent": true
     },
     {
-      "source": "/donations/:path*",
+      "source": "/donations/(.*)",
       "destination": "/",
       "permanent": true
     },
     {
-      "source": "/donation-confirmation",
+      "source": "/donation-confirmation/",
       "destination": "/",
       "permanent": true
     },
     {
-      "source": "/donation-failed",
+      "source": "/donation-failed/",
       "destination": "/",
       "permanent": true
     },
     {
-      "source": "/donor-dashboard",
+      "source": "/donor-dashboard/",
       "destination": "/",
       "permanent": true
     },
     {
-      "source": "/support-our-projects/:path*",
+      "source": "/support-our-projects/(.*)",
       "destination": "/",
       "permanent": true
     },
     {
-      "source": "/slider/:path*",
+      "source": "/slider/(.*)",
       "destination": "/",
       "permanent": true
     },
     {
-      "source": "/sample-page",
+      "source": "/sample-page/",
       "destination": "/",
       "permanent": true
     },
     {
-      "source": "/test",
+      "source": "/test/",
       "destination": "/",
       "permanent": true
     },
     {
-      "source": "/wp-admin/:path*",
+      "source": "/wp-admin/(.*)",
       "destination": "/",
       "permanent": false
     },
