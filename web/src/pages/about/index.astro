@@ -1,0 +1,42 @@
+---
+import Base from '../../layouts/Base.astro'
+import RichText from '../../components/RichText.astro'
+import {getHome, getPage} from '../../lib/queries'
+
+const [page, home] = await Promise.all([getPage('about'), getHome()])
+---
+
+<Base title={page?.title || 'About DWG'} description={page?.seoDescription || page?.summary}>
+  <div class="wrap">
+    <header class="page-head">
+      <h1>{page?.title || 'About DWG'}</h1>
+      {page?.summary && <p>{page.summary}</p>}
+    </header>
+
+    <nav aria-label="About section" class="btn-row" style="margin-bottom: var(--space-3)">
+      <a class="btn btn--ghost" href="/about/leadership/">Leadership</a>
+      <a class="btn btn--ghost" href="/about/faqs/">FAQs</a>
+      <a class="btn btn--ghost" href="/members/">Members</a>
+    </nav>
+
+    <RichText value={page?.body} />
+
+    {
+      home.areasOfWork?.length ? (
+        <section aria-labelledby="areas">
+          <h2 id="areas">Areas of work</h2>
+          <ol class="list-rows prose">
+            {home.areasOfWork.map((a) => (
+              <li>
+                <strong>{a.title}</strong>
+                {a.summary && <p>{a.summary}</p>}
+              </li>
+            ))}
+          </ol>
+        </section>
+      ) : null
+    }
+
+    {!page?.body && !home.areasOfWork?.length && <p class="empty">This page is being updated.</p>}
+  </div>
+</Base>

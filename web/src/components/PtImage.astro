@@ -1,0 +1,10 @@
+---
+import SanityImage from './SanityImage.astro'
+
+const {node} = Astro.props as {node: {asset?: {_ref: string}; alt?: string; caption?: string}}
+---
+
+<figure>
+  <SanityImage image={node} width={800} sizes="(max-width: 48rem) 100vw, 800px" />
+  {node.caption && <figcaption class="meta">{node.caption}</figcaption>}
+</figure>

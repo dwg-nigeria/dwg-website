@@ -1,0 +1,58 @@
+---
+import Base from '../layouts/Base.astro'
+import Form from '../components/Form.astro'
+import {getSettings} from '../lib/queries'
+
+const settings = await getSettings()
+const formId = import.meta.env.PUBLIC_FORMSPREE_CONTACT_ID
+---
+
+<Base title="Contact" description="Contact the Disability Working Group Nigeria secretariat.">
+  <div class="wrap">
+    <header class="page-head">
+      <h1>Contact</h1>
+      <p>Questions about DWG, coordination meetings or membership: get in touch with the secretariat.</p>
+    </header>
+
+    <div class="hero-grid" style="align-items: start">
+      <section aria-labelledby="details">
+        <h2 id="details" style="margin-top: 0">Contact details</h2>
+        <ul class="list-plain">
+          {settings.email && <li>Email: <a href={`mailto:${settings.email}`}>{settings.email}</a></li>}
+          {settings.phone && <li>Phone: <a href={`tel:${settings.phone.replace(/\s+/g, '')}`}>{settings.phone}</a></li>}
+          {settings.address && <li>Address: {settings.address}</li>}
+          {settings.officeHours && <li>{settings.officeHours}</li>}
+        </ul>
+        {!settings.email && !settings.phone && <p class="empty">Contact details are being updated.</p>}
+
+        <div class="notice" role="note">
+          <h3 style="font-size: var(--step-0)">Safeguarding concerns</h3>
+          <p style="margin: 0">
+            {
+              settings.safeguardingText ||
+                'Do not use this page to report abuse or exploitation. Contact a PSEA focal point or the PSEA Network reporting channels in your area.'
+            }
+          </p>
+          {
+            settings.safeguardingLinks?.length ? (
+              <ul>
+                {settings.safeguardingLinks.map((l) => (
+                  <li>{l.url ? <a href={l.url}>{l.label}</a> : l.label}</li>
+                ))}
+              </ul>
+            ) : null
+          }
+        </div>
+      </section>
+
+      {
+        formId && (
+          <section aria-labelledby="send">
+            <h2 id="send" style="margin-top: 0">Send a message</h2>
+            <Form formId={formId} kind="contact" subject="DWG website enquiry" />
+          </section>
+        )
+      }
+    </div>
+  </div>
+</Base>

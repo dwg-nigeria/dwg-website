@@ -1,0 +1,119 @@
+---
+import Base from '../layouts/Base.astro'
+import Cards from '../components/Cards.astro'
+import SanityImage from '../components/SanityImage.astro'
+import {getEvents, getHome, getOrgs, getPosts} from '../lib/queries'
+import {formatDate, isUpcoming} from '../lib/format'
+
+const [home, posts, events, members] = await Promise.all([getHome(), getPosts(3), getEvents(), getOrgs('member')])
+const upcoming = events.filter((e) => isUpcoming(e.start, e.end)).reverse().slice(0, 3)
+const stats = (home.stats || []).filter((s) => s.value && s.source && s.asOf)
+---
+
+<Base>
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="wrap hero-grid">
+      <div>
+        <h1 id="hero-title">{home.heroHeading || 'Disability Working Group Nigeria'}</h1>
+        <p>
+          {
+            home.heroText ||
+              'A network of organisations of persons with disabilities, NGOs, UN agencies and government working for disability inclusion in humanitarian and development response.'
+          }
+        </p>
+        <div class="btn-row">
+          <a class="btn" href="/members/join/">Become a member</a>
+          <a class="btn btn--ghost" href="/resources/">Reports and resources</a>
+        </div>
+      </div>
+      <SanityImage image={home.heroImage} width={720} height={480} eager sizes="(max-width: 48rem) 100vw, 50vw" />
+    </div>
+  </section>
+
+  <div class="wrap">
+    {
+      home.intro && (
+        <section aria-labelledby="who">
+          <h2 id="who">Who we are</h2>
+          <p class="prose">{home.intro}</p>
+          <p>
+            <a href="/about/">More about DWG</a>
+          </p>
+        </section>
+      )
+    }
+
+    {
+      home.areasOfWork?.length ? (
+        <section aria-labelledby="areas">
+          <h2 id="areas">What we do</h2>
+          <ul class="grid" role="list">
+            {home.areasOfWork.map((a) => (
+              <li class="card">
+                <h3>{a.title}</h3>
+                {a.summary && <p>{a.summary}</p>}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null
+    }
+
+    {
+      stats.length > 0 && (
+        <section aria-labelledby="figures">
+          <h2 id="figures">Key figures</h2>
+          <ul class="stats" role="list">
+            {stats.map((s) => (
+              <li>
+                <strong>{s.value}</strong>
+                {s.label}
+                <small>
+                  Source: {s.source}, {formatDate(s.asOf, {day: undefined})}
+                </small>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+
+    <section aria-labelledby="latest-news">
+      <h2 id="latest-news">Latest news</h2>
+      {posts.length ? <Cards kind="post" items={posts} /> : <p class="empty">News will appear here.</p>}
+      <p><a href="/news/">All news</a></p>
+    </section>
+
+    {
+      upcoming.length > 0 && (
+        <section aria-labelledby="upcoming">
+          <h2 id="upcoming">Upcoming events</h2>
+          <Cards kind="event" items={upcoming} />
+          <p>
+            <a href="/events/">All events</a>
+          </p>
+        </section>
+      )
+    }
+
+    {
+      home.featuredResources?.length ? (
+        <section aria-labelledby="featured">
+          <h2 id="featured">Featured resources</h2>
+          <Cards kind="resource" items={home.featuredResources} />
+        </section>
+      ) : null
+    }
+
+    {
+      members.length > 0 && (
+        <section aria-labelledby="members">
+          <h2 id="members">Our members</h2>
+          <p>
+            {members.length} organisations are members of DWG. <a href="/members/">See the member directory</a>.
+          </p>
+        </section>
+      )
+    }
+  </div>
+</Base>

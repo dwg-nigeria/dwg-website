@@ -1,0 +1,69 @@
+---
+import Base from '../../layouts/Base.astro'
+import Cards from '../../components/Cards.astro'
+import RichText from '../../components/RichText.astro'
+import SanityImage from '../../components/SanityImage.astro'
+import {getEvent, getEvents} from '../../lib/queries'
+import {EVENT_TYPES, formatDate, formatTime, isUpcoming} from '../../lib/format'
+
+export async function getStaticPaths() {
+  const events = await getEvents()
+  return events.map((e) => ({params: {slug: e.slug}}))
+}
+
+const ev = await getEvent(Astro.params.slug!)
+if (!ev) return Astro.redirect('/404/')
+const upcoming = isUpcoming(ev.start, ev.end)
+const sameDay = ev.end && formatDate(ev.end) === formatDate(ev.start)
+const place = [ev.venue, ev.lga, ev.state].filter(Boolean).join(', ')
+---
+
+<Base title={ev.title} description={ev.summary}>
+  <article class="wrap">
+    <nav aria-label="Breadcrumb" class="meta"><a href="/events/">Events</a></nav>
+    <header class="page-head">
+      <p class="eyebrow">{EVENT_TYPES[ev.eventType] || 'Event'}{!upcoming && ' (past)'}</p>
+      <h1>{ev.title}</h1>
+      {ev.summary && <p>{ev.summary}</p>}
+    </header>
+
+    <dl class="list-plain">
+      <dt><strong>When</strong></dt>
+      <dd>
+        <time datetime={ev.start}>{formatDate(ev.start)}, {formatTime(ev.start)}</time>
+        {
+          ev.end && (
+            <>
+              {' '}
+              to <time datetime={ev.end}>{sameDay ? formatTime(ev.end) : `${formatDate(ev.end)}, ${formatTime(ev.end)}`}</time>
+            </>
+          )
+        }{' '}
+        (WAT)
+      </dd>
+      {ev.mode && <><dt><strong>Format</strong></dt><dd>{ev.mode}</dd></>}
+      {place && <><dt><strong>Where</strong></dt><dd>{place}</dd></>}
+    </dl>
+
+    {
+      upcoming && (ev.registrationLink || ev.onlineLink) && (
+        <p class="btn-row">
+          {ev.registrationLink && <a class="btn" href={ev.registrationLink}>Register</a>}
+          {ev.onlineLink && <a class="btn btn--ghost" href={ev.onlineLink}>Join online</a>}
+        </p>
+      )
+    }
+
+    <SanityImage image={ev.image} width={960} height={540} sizes="(max-width: 60rem) 100vw, 960px" />
+    <RichText value={ev.description} />
+
+    {
+      ev.relatedResources?.length ? (
+        <section aria-labelledby="docs">
+          <h2 id="docs">Meeting documents</h2>
+          <Cards kind="resource" items={ev.relatedResources} />
+        </section>
+      ) : null
+    }
+  </article>
+</Base>

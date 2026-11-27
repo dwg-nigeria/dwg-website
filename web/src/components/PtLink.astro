@@ -1,0 +1,7 @@
+---
+const {node} = Astro.props as {node: {markDef?: {href?: string}}}
+const href = node.markDef?.href || '#'
+const external = /^https?:\/\//.test(href) && !href.includes('dwg-nga.info')
+---
+
+<a href={href} rel={external ? 'noopener' : undefined}><slot /></a>

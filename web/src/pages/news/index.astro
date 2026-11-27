@@ -1,0 +1,17 @@
+---
+import Base from '../../layouts/Base.astro'
+import Cards from '../../components/Cards.astro'
+import {getPosts} from '../../lib/queries'
+
+const posts = await getPosts()
+---
+
+<Base title="News" description="News from the Disability Working Group Nigeria and its members.">
+  <div class="wrap">
+    <header class="page-head">
+      <h1>News</h1>
+      <p>Updates from DWG coordination, members and partners.</p>
+    </header>
+    {posts.length ? <Cards kind="post" items={posts} headingLevel={2} /> : <p class="empty">No news published yet.</p>}
+  </div>
+</Base>

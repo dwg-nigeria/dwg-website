@@ -1,0 +1,55 @@
+---
+import Base from '../../layouts/Base.astro'
+import SanityImage from '../../components/SanityImage.astro'
+import {getResource, getResources} from '../../lib/queries'
+import {RESOURCE_TYPES, formatBytes, formatDate} from '../../lib/format'
+
+export async function getStaticPaths() {
+  const resources = await getResources()
+  return resources.map((r) => ({params: {slug: r.slug}}))
+}
+
+const r = await getResource(Astro.params.slug!)
+if (!r) return Astro.redirect('/404/')
+const ext = (r.fileExt || '').toUpperCase()
+---
+
+<Base title={r.title} description={r.summary}>
+  <article class="wrap">
+    <nav aria-label="Breadcrumb" class="meta"><a href="/resources/">Resources</a></nav>
+    <header class="page-head">
+      <p class="eyebrow">{RESOURCE_TYPES[r.resourceType] || 'Resource'}</p>
+      <h1>{r.title}</h1>
+      <p class="meta">Published <time datetime={r.publishedAt}>{formatDate(r.publishedAt)}</time>{r.publishers?.length ? ` by ${r.publishers.join(', ')}` : ''}</p>
+    </header>
+
+    <div class="hero-grid">
+      <div class="prose">
+        {r.summary && <p>{r.summary}</p>}
+        <div class="download">
+          {
+            r.fileUrl && (
+              <a class="btn" href={`${r.fileUrl}?dl=`} download>
+                Download {ext} ({formatBytes(r.fileSize)})
+              </a>
+            )
+          }
+          {
+            r.externalUrl && (
+              <a class={r.fileUrl ? 'btn btn--ghost' : 'btn'} href={r.externalUrl} rel="noopener">
+                View on external site
+              </a>
+            )
+          }
+        </div>
+        <ul class="meta">
+          {r.language && <li>Language: {r.language}</li>}
+          <li>{r.accessibleFormat ? 'Accessible format: yes (screen-reader friendly)' : 'Accessible format: not confirmed. Contact us if you need another format.'}</li>
+          {r.states?.length ? <li>States covered: {r.states.join(', ')}</li> : null}
+          {r.themes?.length ? <li>Themes: {r.themes.join(', ')}</li> : null}
+        </ul>
+      </div>
+      <SanityImage image={r.cover} width={480} height={640} sizes="(max-width: 48rem) 100vw, 480px" />
+    </div>
+  </article>
+</Base>

@@ -1,0 +1,20 @@
+# Rebuilds the site every day at 00:05 WAT so "upcoming" and "past" events stay correct.
+# Setup: Vercel project > Settings > Git > Deploy Hooks > create hook for branch "main",
+# then add its URL as the repository secret VERCEL_DEPLOY_HOOK.
+name: Daily rebuild
+
+on:
+  schedule:
+    - cron: '5 23 * * *' # 23:05 UTC = 00:05 WAT
+  workflow_dispatch:
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger Vercel deploy hook
+        env:
+          HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
+        run: |
+          if [ -z "$HOOK" ]; then echo "VERCEL_DEPLOY_HOOK secret not set; skipping"; exit 0; fi
+          curl -fsS -X POST "$HOOK"

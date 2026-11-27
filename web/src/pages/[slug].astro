@@ -1,0 +1,40 @@
+---
+/** Generic CMS pages: accessibility statement, privacy notice and any other simple page. */
+import Base from '../layouts/Base.astro'
+import RichText from '../components/RichText.astro'
+import {getOtherPages, type Page} from '../lib/queries'
+
+export async function getStaticPaths() {
+  // Defined inside: getStaticPaths runs in its own scope
+  const FALLBACKS: Page[] = [
+    {
+      slug: 'accessibility',
+      title: 'Accessibility statement',
+      summary:
+        'This website aims to meet the Web Content Accessibility Guidelines (WCAG) 2.1 at level AA. If you find a barrier, please contact the DWG secretariat.',
+    },
+    {
+      slug: 'privacy',
+      title: 'Privacy notice',
+      summary:
+        'This notice is being finalised. The website does not use tracking cookies. Messages sent through our forms go only to the DWG secretariat.',
+    },
+  ]
+  const pages = await getOtherPages()
+  const slugs = new Set(pages.map((p) => p.slug))
+  const all = [...pages, ...FALLBACKS.filter((f) => !slugs.has(f.slug))]
+  return all.map((page) => ({params: {slug: page.slug}, props: {page}}))
+}
+
+const {page} = Astro.props as {page: Page}
+---
+
+<Base title={page.title} description={page.seoDescription || page.summary}>
+  <div class="wrap">
+    <header class="page-head">
+      <h1>{page.title}</h1>
+      {page.summary && <p>{page.summary}</p>}
+    </header>
+    <RichText value={page.body} />
+  </div>
+</Base>

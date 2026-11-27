@@ -1,0 +1,79 @@
+---
+import type {Settings} from '../lib/queries'
+
+interface Props {
+  settings: Settings
+}
+const {settings} = Astro.props
+const year = new Date().getFullYear()
+---
+
+<footer class="site-footer" data-pagefind-ignore>
+  <div class="wrap">
+    <div class="footer-grid">
+      <section aria-labelledby="f-contact">
+        <h2 id="f-contact">Contact</h2>
+        <ul>
+          {settings.email && <li><a href={`mailto:${settings.email}`}>{settings.email}</a></li>}
+          {settings.phone && <li><a href={`tel:${settings.phone.replace(/\s+/g, '')}`}>{settings.phone}</a></li>}
+          {settings.address && <li>{settings.address}</li>}
+          {!settings.email && !settings.phone && <li><a href="/contact/">Contact page</a></li>}
+        </ul>
+      </section>
+
+      <section aria-labelledby="f-links">
+        <h2 id="f-links">Quick links</h2>
+        <ul>
+          <li><a href="/members/join/">Become a member</a></li>
+          <li><a href="/resources/">Reports and resources</a></li>
+          <li><a href="/about/faqs/">FAQs</a></li>
+          <li><a href="/accessibility/">Accessibility statement</a></li>
+          <li><a href="/privacy/">Privacy notice</a></li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="f-safeguarding">
+        <h2 id="f-safeguarding">Report abuse or exploitation</h2>
+        {
+          settings.safeguardingText ? (
+            <p>{settings.safeguardingText}</p>
+          ) : (
+            <p>
+              This website does not take safeguarding reports. Contact a PSEA focal point or the
+              PSEA Network reporting channels in your area.
+            </p>
+          )
+        }
+        {
+          settings.safeguardingLinks?.length ? (
+            <ul>
+              {settings.safeguardingLinks.map((l) => (
+                <li>{l.url ? <a href={l.url}>{l.label}</a> : l.label}</li>
+              ))}
+            </ul>
+          ) : null
+        }
+      </section>
+
+      {
+        settings.social?.length ? (
+          <section aria-labelledby="f-social">
+            <h2 id="f-social">Follow DWG</h2>
+            <ul>
+              {settings.social.map((s) => (
+                <li>
+                  <a href={s.url} rel="noopener">
+                    {s.platform}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null
+      }
+    </div>
+    <p class="footer-bottom">
+      &copy; {year} {settings.title || 'Disability Working Group Nigeria'}
+    </p>
+  </div>
+</footer>

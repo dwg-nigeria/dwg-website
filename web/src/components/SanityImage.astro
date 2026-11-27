@@ -1,0 +1,37 @@
+---
+import type {Img} from '../lib/queries'
+import {imageUrl} from '../lib/sanity'
+
+interface Props {
+  image: Img | undefined
+  width: number
+  height?: number
+  class?: string
+  eager?: boolean
+  sizes?: string
+}
+const {image, width, height, class: className, eager = false, sizes = '(max-width: 48rem) 100vw, 50vw'} = Astro.props
+const hasImage = !!image?.asset
+const alt = image?.alt === 'decorative' ? '' : image?.alt || ''
+const widths = [width / 2, width, width * 1.5].map(Math.round)
+const ratio = height ? height / width : undefined
+const srcset = hasImage
+  ? widths.map((w) => `${imageUrl(image!, w, ratio ? Math.round(w * ratio) : undefined)} ${w}w`).join(', ')
+  : ''
+---
+
+{
+  hasImage && (
+    <img
+      src={imageUrl(image!, width, height)}
+      srcset={srcset}
+      sizes={sizes}
+      width={width}
+      height={height ?? Math.round(width * 0.5625)}
+      alt={alt}
+      class={className}
+      loading={eager ? 'eager' : 'lazy'}
+      decoding="async"
+    />
+  )
+}

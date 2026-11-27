@@ -1,0 +1,26 @@
+---
+import Base from '../layouts/Base.astro'
+---
+
+<Base title="Search" description="Search the DWG Nigeria website.">
+  <div class="wrap">
+    <header class="page-head">
+      <h1>Search</h1>
+      <p>Search news, events, resources and pages.</p>
+    </header>
+    <div id="search" data-pagefind-ignore></div>
+    <noscript><p>Search needs JavaScript. Use the menu to browse <a href="/resources/">resources</a> or <a href="/news/">news</a>.</p></noscript>
+  </div>
+  <link rel="stylesheet" href="/pagefind/pagefind-ui.css" />
+  <script is:inline src="/pagefind/pagefind-ui.js"></script>
+  <script is:inline>
+    window.addEventListener('DOMContentLoaded', function () {
+      if (!window.PagefindUI) return
+      new PagefindUI({element: '#search', showSubResults: true, showImages: false, resetStyles: false})
+      var input = document.querySelector('#search input')
+      if (input) input.setAttribute('aria-label', 'Search the DWG website')
+      var q = new URLSearchParams(location.search).get('q')
+      if (input && q) { input.value = q; input.dispatchEvent(new Event('input')) }
+    })
+  </script>
+</Base>

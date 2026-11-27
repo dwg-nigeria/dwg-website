@@ -1,0 +1,58 @@
+---
+import Base from '../../layouts/Base.astro'
+import Cards from '../../components/Cards.astro'
+import {getResources} from '../../lib/queries'
+import {RESOURCE_TYPES} from '../../lib/format'
+
+const resources = await getResources()
+const types = Object.entries(RESOURCE_TYPES).filter(([k]) => resources.some((r) => r.resourceType === k))
+---
+
+<Base title="Resources" description="Reports, assessments, guidance and meeting documents from DWG Nigeria.">
+  <div class="wrap">
+    <header class="page-head">
+      <h1>Resources</h1>
+      <p>Reports, assessments, tools and meeting documents. File sizes are shown so you can plan downloads on mobile data.</p>
+    </header>
+
+    {
+      types.length > 1 && (
+        <form class="filters" data-filter-form aria-label="Filter resources">
+          <div class="field">
+            <label for="f-type">Type</label>
+            <select id="f-type" name="type">
+              <option value="">All types</option>
+              {types.map(([value, label]) => (
+                <option value={value}>{label}</option>
+              ))}
+            </select>
+          </div>
+          <p class="meta" aria-live="polite" data-filter-count />
+        </form>
+      )
+    }
+
+    {resources.length ? <Cards kind="resource" items={resources} headingLevel={2} /> : <p class="empty">No resources published yet.</p>}
+  </div>
+</Base>
+
+<script is:inline>
+  ;(function () {
+    var form = document.querySelector('[data-filter-form]')
+    if (!form) return
+    var select = form.querySelector('select')
+    var count = form.querySelector('[data-filter-count]')
+    var items = document.querySelectorAll('.grid > li[data-type]')
+    function apply() {
+      var v = select.value, shown = 0
+      items.forEach(function (li) {
+        var show = !v || li.getAttribute('data-type') === v
+        li.hidden = !show
+        if (show) shown++
+      })
+      count.textContent = 'Showing ' + shown + ' of ' + items.length
+    }
+    select.addEventListener('change', apply)
+    apply()
+  })()
+</script>

@@ -1,0 +1,120 @@
+---
+import Base from '../../layouts/Base.astro'
+import SanityImage from '../../components/SanityImage.astro'
+import {getOrgs} from '../../lib/queries'
+import {ORG_TYPES} from '../../lib/format'
+
+const [members, partners] = await Promise.all([getOrgs('member'), getOrgs('partner')])
+const states = [...new Set(members.flatMap((m) => m.states || []))].sort()
+const types = Object.entries(ORG_TYPES).filter(([k]) => members.some((m) => m.orgType === k))
+---
+
+<Base title="Members" description="Organisations that make up the Disability Working Group Nigeria.">
+  <div class="wrap">
+    <header class="page-head">
+      <h1>Members</h1>
+      <p>
+        DWG brings together organisations of persons with disabilities, national and international NGOs,
+        UN agencies and government. <a href="/members/join/">Find out how to join</a>.
+      </p>
+    </header>
+
+    {
+      members.length > 1 && (
+        <form class="filters" data-org-filter aria-label="Filter members">
+          <div class="field">
+            <label for="f-type">Organisation type</label>
+            <select id="f-type" name="type">
+              <option value="">All types</option>
+              {types.map(([v, l]) => (
+                <option value={v}>{l}</option>
+              ))}
+            </select>
+          </div>
+          {states.length > 0 && (
+            <div class="field">
+              <label for="f-state">State</label>
+              <select id="f-state" name="state">
+                <option value="">All states</option>
+                {states.map((s) => (
+                  <option value={s}>{s}</option>
+                ))}
+              </select>
+            </div>
+          )}
+          <div class="field">
+            <label>
+              <input type="checkbox" name="opd" /> Led by persons with disabilities
+            </label>
+          </div>
+          <p class="meta" aria-live="polite" data-filter-count />
+        </form>
+      )
+    }
+
+    {
+      members.length ? (
+        <ul class="grid" role="list">
+          {members.map((m) => (
+            <li class="card" data-type={m.orgType} data-states={(m.states || []).join('|')} data-opd={m.opdLed ? '1' : '0'}>
+              <SanityImage image={m.logo} width={240} height={72} class="org-logo" sizes="240px" />
+              <h2 style="font-size: var(--step-1); margin: 0;">
+                {m.website ? <a href={m.website} rel="noopener">{m.name}</a> : m.name}
+                {m.acronym && <span class="meta"> ({m.acronym})</span>}
+              </h2>
+              <p class="meta">
+                {ORG_TYPES[m.orgType] || m.orgType}
+                {m.opdLed && ' · Led by persons with disabilities'}
+              </p>
+              {m.states?.length ? <p class="meta">States: {m.states.join(', ')}</p> : null}
+              {m.description && <p>{m.description}</p>}
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p class="empty">The member directory is being updated.</p>
+      )
+    }
+
+    {
+      partners.length > 0 && (
+        <section aria-labelledby="partners">
+          <h2 id="partners">Partners</h2>
+          <ul class="grid" role="list">
+            {partners.map((p) => (
+              <li class="card">
+                <SanityImage image={p.logo} width={240} height={72} class="org-logo" sizes="240px" />
+                <p>
+                  <strong>{p.website ? <a href={p.website} rel="noopener">{p.name}</a> : p.name}</strong>
+                </p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+  </div>
+</Base>
+
+<script is:inline>
+  ;(function () {
+    var form = document.querySelector('[data-org-filter]')
+    if (!form) return
+    var items = document.querySelectorAll('.grid > li[data-type]')
+    var count = form.querySelector('[data-filter-count]')
+    function apply() {
+      var t = form.type.value, s = form.state ? form.state.value : '', opd = form.opd.checked, shown = 0
+      items.forEach(function (li) {
+        var ok = (!t || li.dataset.type === t) &&
+          (!s || li.dataset.states.split('|').indexOf(s) > -1) &&
+          (!opd || li.dataset.opd === '1')
+        li.hidden = !ok
+        if (ok) shown++
+      })
+      count.textContent = 'Showing ' + shown + ' of ' + items.length + ' members'
+    }
+    form.addEventListener('change', apply)
+    form.addEventListener('submit', function (e) { e.preventDefault() })
+    apply()
+  })()
+</script>

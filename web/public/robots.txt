@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://dwg-nga.info/sitemap.xml

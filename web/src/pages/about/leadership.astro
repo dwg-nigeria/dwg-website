@@ -1,0 +1,36 @@
+---
+import Base from '../../layouts/Base.astro'
+import SanityImage from '../../components/SanityImage.astro'
+import {getPeople} from '../../lib/queries'
+
+const people = await getPeople()
+---
+
+<Base title="Leadership" description="DWG Nigeria coordinating team.">
+  <div class="wrap">
+    <nav aria-label="Breadcrumb" class="meta"><a href="/about/">About</a></nav>
+    <header class="page-head">
+      <h1>Leadership</h1>
+      <p>DWG is coordinated by volunteers from member organisations.</p>
+    </header>
+    {
+      people.length ? (
+        <ul class="grid" role="list">
+          {people.map((p) => (
+            <li class="card person">
+              <SanityImage image={p.photo} width={224} height={224} sizes="112px" />
+              <h2 style="font-size: var(--step-1); margin: 0;">{p.name}</h2>
+              <p class="meta">
+                {p.role}
+                {p.organisation && <>, {p.organisation}</>}
+              </p>
+              {p.bio && <p>{p.bio}</p>}
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p class="empty">Leadership details are being confirmed.</p>
+      )
+    }
+  </div>
+</Base>

@@ -1,0 +1,76 @@
+---
+import type {Settings} from '../lib/queries'
+import {imageUrl} from '../lib/sanity'
+
+interface Props {
+  settings: Settings
+}
+const {settings} = Astro.props
+const path = Astro.url.pathname
+
+const nav = [
+  {href: '/about/', label: 'About'},
+  {href: '/members/', label: 'Members'},
+  {href: '/resources/', label: 'Resources'},
+  {href: '/news/', label: 'News'},
+  {href: '/events/', label: 'Events'},
+  {href: '/contact/', label: 'Contact'},
+  {href: '/search/', label: 'Search'},
+]
+const isCurrent = (href: string) => path === href || path.startsWith(href)
+---
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/">
+      {
+        settings.logo?.asset ? (
+          <img src={imageUrl(settings.logo, 96, 96)} width="48" height="48" alt="" />
+        ) : (
+          <img src="/favicon.svg" width="48" height="48" alt="" />
+        )
+      }
+      <span>
+        {settings.title || 'Disability Working Group Nigeria'}
+        {settings.tagline && <small>{settings.tagline}</small>}
+      </span>
+    </a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" hidden>
+      Menu
+    </button>
+    <nav class="site-nav" id="site-nav" aria-label="Main" data-open="false">
+      <ul>
+        {
+          nav.map((item) => (
+            <li>
+              <a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<script is:inline>
+  ;(function () {
+    var btn = document.querySelector('.nav-toggle')
+    var nav = document.getElementById('site-nav')
+    if (!btn || !nav) return
+    btn.hidden = false
+    btn.addEventListener('click', function () {
+      var open = btn.getAttribute('aria-expanded') === 'true'
+      btn.setAttribute('aria-expanded', String(!open))
+      nav.setAttribute('data-open', String(!open))
+    })
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && btn.getAttribute('aria-expanded') === 'true') {
+        btn.setAttribute('aria-expanded', 'false')
+        nav.setAttribute('data-open', 'false')
+        btn.focus()
+      }
+    })
+  })()
+</script>

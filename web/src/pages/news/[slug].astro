@@ -1,0 +1,52 @@
+---
+import Base from '../../layouts/Base.astro'
+import Cards from '../../components/Cards.astro'
+import RichText from '../../components/RichText.astro'
+import SanityImage from '../../components/SanityImage.astro'
+import {getPost, getPosts} from '../../lib/queries'
+import {formatDate} from '../../lib/format'
+import {imageUrl} from '../../lib/sanity'
+
+export async function getStaticPaths() {
+  const posts = await getPosts()
+  return posts.map((p) => ({params: {slug: p.slug}}))
+}
+
+const post = await getPost(Astro.params.slug!)
+if (!post) return Astro.redirect('/404/')
+---
+
+<Base
+  title={post.title}
+  description={post.seoDescription || post.summary}
+  image={post.image?.asset ? imageUrl(post.image, 1200, 630) : undefined}
+>
+  <article class="wrap">
+    <nav aria-label="Breadcrumb" class="meta"><a href="/news/">News</a></nav>
+    <header class="page-head">
+      <h1>{post.title}</h1>
+      <p class="meta"><time datetime={post.publishedAt}>{formatDate(post.publishedAt)}</time></p>
+      {post.summary && <p>{post.summary}</p>}
+    </header>
+    <SanityImage image={post.image} width={960} height={540} eager sizes="(max-width: 60rem) 100vw, 960px" />
+    <RichText value={post.body} />
+    {
+      post.themes?.length ? (
+        <p class="meta">
+          Themes:{' '}
+          {post.themes.map((t, i) => (
+            <span class="tag">{t}</span>
+          ))}
+        </p>
+      ) : null
+    }
+    {
+      post.relatedResources?.length ? (
+        <section aria-labelledby="related">
+          <h2 id="related">Related resources</h2>
+          <Cards kind="resource" items={post.relatedResources} />
+        </section>
+      ) : null
+    }
+  </article>
+</Base>

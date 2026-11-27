@@ -1,0 +1,32 @@
+---
+import Base from '../../layouts/Base.astro'
+import Form from '../../components/Form.astro'
+import RichText from '../../components/RichText.astro'
+import {getPage, getSettings} from '../../lib/queries'
+
+const [page, settings] = await Promise.all([getPage('membership'), getSettings()])
+const formId = import.meta.env.PUBLIC_FORMSPREE_MEMBERSHIP_ID
+---
+
+<Base title={page?.title || 'Become a member'} description={page?.seoDescription || page?.summary}>
+  <div class="wrap">
+    <header class="page-head">
+      <h1>{page?.title || 'Become a member'}</h1>
+      {page?.summary && <p>{page.summary}</p>}
+    </header>
+    <RichText value={page?.body} />
+    {!page?.body && <p class="empty">Membership criteria will be published here.</p>}
+
+    <h2>Express interest</h2>
+    {
+      formId ? (
+        <Form formId={formId} kind="membership" subject="DWG membership enquiry" />
+      ) : (
+        <p>
+          Email the DWG secretariat
+          {settings.email ? <> at <a href={`mailto:${settings.email}?subject=DWG%20membership`}>{settings.email}</a></> : ' through the contact page'}.
+        </p>
+      )
+    }
+  </div>
+</Base>

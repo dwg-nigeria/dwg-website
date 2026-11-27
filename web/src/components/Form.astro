@@ -1,0 +1,53 @@
+---
+/**
+ * Formspree-backed form. If no form ID is configured, renders nothing
+ * (pages then fall back to showing email and phone).
+ * Collects only name, organisation, email and message: no sensitive data.
+ */
+interface Props {
+  formId?: string
+  subject: string
+  kind: 'contact' | 'membership'
+}
+const {formId, subject, kind} = Astro.props
+---
+
+{
+  formId && (
+    <form class="form" action={`https://formspree.io/f/${formId}`} method="POST">
+      <input type="hidden" name="_subject" value={subject} />
+      <div class="field">
+        <label for={`${kind}-name`}>Your name</label>
+        <input id={`${kind}-name`} name="name" type="text" autocomplete="name" required />
+      </div>
+      <div class="field">
+        <label for={`${kind}-org`}>Organisation {kind === 'contact' && <span class="hint">(optional)</span>}</label>
+        <input id={`${kind}-org`} name="organisation" type="text" autocomplete="organization" required={kind === 'membership'} />
+      </div>
+      <div class="field">
+        <label for={`${kind}-email`}>Email</label>
+        <input id={`${kind}-email`} name="email" type="email" autocomplete="email" required />
+      </div>
+      {
+        kind === 'membership' && (
+          <div class="field">
+            <label for="membership-states">States where you work</label>
+            <input id="membership-states" name="states" type="text" />
+          </div>
+        )
+      }
+      <div class="field">
+        <label for={`${kind}-msg`}>{kind === 'membership' ? 'Tell us about your organisation' : 'Message'}</label>
+        <span class="hint" id={`${kind}-msg-hint`}>Please do not include personal details of people you support, or safeguarding reports.</span>
+        <textarea id={`${kind}-msg`} name="message" aria-describedby={`${kind}-msg-hint`} required></textarea>
+      </div>
+      <div class="hp" aria-hidden="true">
+        <label for={`${kind}-gotcha`}>Leave this field empty</label>
+        <input id={`${kind}-gotcha`} name="_gotcha" type="text" tabindex="-1" autocomplete="off" />
+      </div>
+      <p>
+        <button class="btn" type="submit">Send</button>
+      </p>
+    </form>
+  )
+}

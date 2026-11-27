@@ -1,0 +1,36 @@
+---
+import Base from '../../layouts/Base.astro'
+import {getFaqs} from '../../lib/queries'
+
+const faqs = await getFaqs()
+const groups = [...new Set(faqs.map((f) => f.category || 'General'))]
+---
+
+<Base title="Frequently asked questions" description="Answers to common questions about the Disability Working Group Nigeria.">
+  <div class="wrap">
+    <nav aria-label="Breadcrumb" class="meta"><a href="/about/">About</a></nav>
+    <header class="page-head">
+      <h1>Frequently asked questions</h1>
+    </header>
+    {
+      faqs.length ? (
+        groups.map((g) => (
+          <section aria-labelledby={`g-${g}`}>
+            {groups.length > 1 && <h2 id={`g-${g}`}>{g}</h2>}
+            {faqs
+              .filter((f) => (f.category || 'General') === g)
+              .map((f) => (
+                <details>
+                  <summary>{f.question}</summary>
+                  <p>{f.answer}</p>
+                </details>
+              ))}
+          </section>
+        ))
+      ) : (
+        <p class="empty">FAQs are being updated.</p>
+      )
+    }
+    <p style="margin-top: var(--space-3)">Question not answered here? <a href="/contact/">Contact the DWG secretariat</a>.</p>
+  </div>
+</Base>

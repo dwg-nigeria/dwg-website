@@ -1,0 +1,76 @@
+---
+/**
+ * List renderers for news, events and resources.
+ * Each card is an <li> inside a <ul class="grid"> so screen readers announce the count.
+ */
+import type {EventCard, PostCard, ResourceCard} from '../lib/queries'
+import {EVENT_TYPES, RESOURCE_TYPES, formatBytes, formatDate, formatTime} from '../lib/format'
+import SanityImage from './SanityImage.astro'
+
+type Props =
+  | {kind: 'post'; items: PostCard[]; headingLevel?: 2 | 3}
+  | {kind: 'event'; items: EventCard[]; headingLevel?: 2 | 3}
+  | {kind: 'resource'; items: ResourceCard[]; headingLevel?: 2 | 3}
+
+const props = Astro.props
+const H = props.headingLevel === 2 ? 'h2' : 'h3'
+---
+
+<ul class="grid" role="list">
+  {
+    props.kind === 'post' &&
+      props.items.map((p) => (
+        <li class="card">
+          <SanityImage image={p.image} width={480} height={270} sizes="(max-width: 48rem) 100vw, 33vw" />
+          <H>
+            <a href={`/news/${p.slug}/`}>{p.title}</a>
+          </H>
+          <p class="meta">
+            <time datetime={p.publishedAt}>{formatDate(p.publishedAt)}</time>
+          </p>
+          {p.summary && <p>{p.summary}</p>}
+        </li>
+      ))
+  }
+  {
+    props.kind === 'event' &&
+      props.items.map((e) => (
+        <li class="card">
+          <span class="tag">{EVENT_TYPES[e.eventType] || 'Event'}</span>
+          <H>
+            <a href={`/events/${e.slug}/`}>{e.title}</a>
+          </H>
+          <p class="meta">
+            <time datetime={e.start}>
+              {formatDate(e.start)}, {formatTime(e.start)}
+            </time>
+            {(e.venue || e.state) && <> · {[e.venue, e.lga, e.state].filter(Boolean).join(', ')}</>}
+            {e.mode && e.mode !== 'In person' && <> · {e.mode}</>}
+          </p>
+          {e.summary && <p>{e.summary}</p>}
+        </li>
+      ))
+  }
+  {
+    props.kind === 'resource' &&
+      props.items.map((r) => (
+        <li class="card" data-type={r.resourceType}>
+          <span class="tag">{RESOURCE_TYPES[r.resourceType] || 'Resource'}</span>
+          <H>
+            <a href={`/resources/${r.slug}/`}>{r.title}</a>
+          </H>
+          <p class="meta">
+            <time datetime={r.publishedAt}>{formatDate(r.publishedAt, {day: undefined})}</time>
+            {r.fileUrl && (
+              <>
+                {' '}
+                · {(r.fileExt || 'file').toUpperCase()}, {formatBytes(r.fileSize)}
+              </>
+            )}
+            {r.accessibleFormat && <> · Accessible format</>}
+          </p>
+          {r.summary && <p>{r.summary}</p>}
+        </li>
+      ))
+  }
+</ul>

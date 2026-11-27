@@ -1,0 +1,55 @@
+---
+import '../styles/global.css'
+import Header from '../components/Header.astro'
+import Footer from '../components/Footer.astro'
+import {getSettings} from '../lib/queries'
+import {imageUrl} from '../lib/sanity'
+
+interface Props {
+  title?: string
+  description?: string
+  image?: string
+  noindex?: boolean
+}
+
+const settings = await getSettings()
+const siteName = settings.title || 'Disability Working Group Nigeria'
+const {title, description, image, noindex = false} = Astro.props
+const fullTitle = title ? `${title} | ${settings.shortName || 'DWG'} Nigeria` : siteName
+const desc =
+  description ||
+  settings.description ||
+  'The Disability Working Group (DWG) coordinates disability inclusion in humanitarian and development response in Nigeria.'
+const canonical = new URL(Astro.url.pathname, Astro.site)
+const ogImage = image || (settings.logo?.asset ? imageUrl(settings.logo, 1200, 630) : undefined)
+---
+
+<!doctype html>
+<html lang="en-NG">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={desc} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={siteName} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={desc} />
+    <meta property="og:url" content={canonical} />
+    {ogImage && <meta property="og:image" content={ogImage} />}
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#0b4f8a" />
+    <script is:inline>document.documentElement.classList.add('js')</script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to main content</a>
+    <Header settings={settings} />
+    <main id="main" tabindex="-1" data-pagefind-body>
+      <slot />
+    </main>
+    <Footer settings={settings} />
+  </body>
+</html>
