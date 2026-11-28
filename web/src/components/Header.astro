@@ -25,8 +25,8 @@ const tel = settings.phone?.replace(/\s+/g, '')
 <div class="utility" role="region" aria-label="Contact and search" data-pagefind-ignore>
   <div class="wrap">
     <ul aria-label="Contact">
-      {settings.phone && <li><a href={`tel:${tel}`}><Icon name="phone" /><span class="full">{settings.phone}</span><span class="short" aria-hidden="true">Call</span></a></li>}
-      {settings.email && <li><a href={`mailto:${settings.email}`}><Icon name="mail" /><span class="full">{settings.email}</span><span class="short" aria-hidden="true">Email</span></a></li>}
+      {settings.phone && <li><a href={`tel:${tel}`} aria-label={`Call ${settings.phone}`}><Icon name="phone" /><span class="full">{settings.phone}</span><span class="short" aria-hidden="true">Call</span></a></li>}
+      {settings.email && <li><a href={`mailto:${settings.email}`} aria-label={`Email ${settings.email}`}><Icon name="mail" /><span class="full">{settings.email}</span><span class="short" aria-hidden="true">Email</span></a></li>}
     </ul>
     <ul>
       <li><a href="/search/"><Icon name="search" />Search</a></li>
@@ -61,7 +61,7 @@ const tel = settings.phone?.replace(/\s+/g, '')
       </ul>
     </nav>
     <div class="bar-actions">
-      <button class="a11y-toggle" type="button" aria-expanded="false" aria-controls="a11y-panel">
+      <button class="a11y-toggle" type="button" aria-expanded="false" aria-controls="a11y-panel" hidden>
         <Icon name="access" /><span class="a11y-label">Accessibility</span>
       </button>
       <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" hidden>
