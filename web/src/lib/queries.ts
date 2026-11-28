@@ -88,7 +88,8 @@ const resourceCard = `title, "slug": slug.current, resourceType, publishedAt, su
   externalUrl, accessibleFormat, language`
 
 // ---------- Loaders ----------
-export const getSettings = () => load<Settings>(`*[_id == "siteSettings"][0]`, {}, {})
+// Required: if site settings come back empty on a strict (Vercel/CI) build, stop the deploy.
+export const getSettings = () => load<Settings>(`*[_id == "siteSettings"][0]`, {}, {}, true)
 
 export const getHome = () =>
   load<Home>(

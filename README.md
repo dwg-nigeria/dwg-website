@@ -15,6 +15,8 @@ Sanity project: `yur3yvdd`, dataset `production`.
 
 **Content changes:** staff press **Publish** in the Studio; a Sanity webhook calls the Vercel deploy hook and the site rebuilds (about 1 to 2 minutes).
 
+**If Sanity is unreachable during a build:** on Vercel and in CI the build fails on purpose, so the last good deployment stays live instead of being replaced by an empty site. Check the failed deployment's build log and redeploy once Sanity is reachable. Locally, builds fall back to empty content with a warning so layout work can continue; set `SANITY_STRICT=1` to test the strict behaviour (or `SANITY_STRICT=0` to turn it off).
+
 A daily scheduled rebuild keeps "upcoming" vs "past" events correct (see `.github/workflows/`).
 
 ## Design rules built into the code

@@ -45,6 +45,7 @@
     var panel = document.getElementById('a11y-panel')
     var status = panel && panel.querySelector('[data-a11y-status]')
     if (!btn || !panel) return
+    btn.hidden = false
 
     function load() { try { return JSON.parse(localStorage.getItem(KEY) || '{}') } catch (e) { return {} } }
     function save(p) { try { localStorage.setItem(KEY, JSON.stringify(p)) } catch (e) {} }
