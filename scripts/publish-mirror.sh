@@ -12,6 +12,7 @@ cat > "$WORK/vercel.json" <<'JSON'
 {"framework": null, "buildCommand": "", "outputDirectory": "public",
  "headers": [{"source": "/(.*)", "headers": [{"key": "Cache-Control", "value": "no-store"}]}]}
 JSON
+printf ".env*\n.vercel\n" > "$WORK/.vercelignore"
 cd "$WORK"
 vercel link --yes --project dwg-git-mirror --scope tayoc-7278 --token "$VERCEL_TOKEN" >/dev/null
 vercel deploy --prod --yes --token "$VERCEL_TOKEN" --scope tayoc-7278 >/dev/null
