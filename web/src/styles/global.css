@@ -62,7 +62,8 @@ html[data-text='lg'] { font-size: 112.5%; }
 html[data-text='xl'] { font-size: 125%; }
 html[data-text='xxl'] { font-size: 150%; }
 html[data-spacing='wide'] { --lh: 2; --ls: 0.12em; --ws: 0.16em; }
-html[data-spacing='wide'] p, html[data-spacing='wide'] li { margin-bottom: 2em; }
+/* Paragraph spacing 2x font size (WCAG 1.4.12) for body text only; menus, footer lists and card grids keep their gaps */
+html[data-spacing='wide'] p, html[data-spacing='wide'] .prose li { margin-bottom: 2em; }
 html[data-links='underline'] a { text-decoration: underline !important; text-decoration-thickness: 2px !important; }
 html[data-contrast='high'] {
   --ink: #000; --muted: #000; --bg: #fff; --tint: #fff; --tint-2: #fff; --line: #000;
@@ -365,7 +366,7 @@ html[data-text='xl'] .site-header, html[data-text='xxl'] .site-header { position
 .page-hero h1 { margin-bottom: .75rem; max-width: 26ch; }
 .page-hero .lead { margin: 0; }
 .breadcrumb ol { list-style: none; display: flex; flex-wrap: wrap; gap: .35rem; padding: 0; margin: 0 0 var(--s2); font-size: var(--fs-sm); }
-.breadcrumb li:not(:last-child)::after { content: '/'; margin-left: .35rem; color: var(--muted); }
+.breadcrumb li:not(:last-child):not(:nth-last-child(2))::after { content: '/'; margin-left: .35rem; color: var(--muted); }
 .breadcrumb a { color: var(--muted); display: inline-block; padding: .2rem 0; min-height: 24px; }
 .page-body { padding-block: var(--s4) var(--s5); }
 .subnav { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0 0 var(--s3); padding: 0; list-style: none; }

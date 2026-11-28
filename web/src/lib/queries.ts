@@ -153,8 +153,15 @@ export const getFaqs = () => load<Faq[]>(`*[_type == "faq"] | order(order asc){q
 export const getPage = (slug: string) =>
   load<Page | null>(`*[_type == "page" && slug.current == $slug][0]{title, "slug": slug.current, summary, body, seoDescription}`, {slug}, null)
 
-/** Pages with their own fixed routes; everything else is served at /<slug>/. */
-export const RESERVED_PAGE_SLUGS = ['about', 'membership', 'contact']
+/**
+ * Pages with their own fixed routes (about, membership, contact), plus slugs that built-in
+ * sections and build output use. Everything else is served at /<slug>/.
+ * Keep in sync with ROUTE_SLUGS in studio/schemaTypes/documents/content.ts.
+ */
+export const RESERVED_PAGE_SLUGS = [
+  'about', 'membership', 'contact',
+  'news', 'events', 'resources', 'members', 'search', '404', 'pagefind', 'fonts', '_astro', 'sitemap.xml', 'robots.txt',
+]
 
 export const getOtherPages = () =>
   load<Page[]>(
