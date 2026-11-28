@@ -27,6 +27,10 @@ export const theme = defineType({
   ],
 })
 
+/** Slugs used by the website's own sections and files. A page with one of these would clash with them.
+ * Keep in sync with RESERVED_PAGE_SLUGS in web/src/lib/queries.ts. */
+const ROUTE_SLUGS = ['news', 'events', 'resources', 'members', 'search', '404', 'pagefind', 'fonts', '_astro', 'sitemap.xml', 'robots.txt']
+
 export const page = defineType({
   name: 'page',
   title: 'Page',
@@ -35,7 +39,15 @@ export const page = defineType({
   description: 'Fixed pages such as About, Membership, Accessibility and Privacy.',
   fields: [
     defineField({name: 'title', type: 'string', validation: (Rule) => Rule.required()}),
-    slugField(),
+    {
+      ...slugField(),
+      validation: (Rule) =>
+        Rule.required().custom((slug?: {current?: string}) =>
+          slug?.current && ROUTE_SLUGS.includes(slug.current)
+            ? `"${slug.current}" is used by a section of the website. Choose another URL slug.`
+            : true,
+        ),
+    },
     defineField({name: 'summary', title: 'Intro line', type: 'text', rows: 2}),
     richText(),
     seoDescription,

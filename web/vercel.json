@@ -166,6 +166,21 @@
       "permanent": true
     },
     {
+      "source": "/feed/",
+      "destination": "/news/",
+      "permanent": true
+    },
+    {
+      "source": "/comments/feed/",
+      "destination": "/news/",
+      "permanent": true
+    },
+    {
+      "source": "/wp-content/uploads/(.*)",
+      "destination": "/resources/",
+      "permanent": false
+    },
+    {
       "source": "/wp-admin/(.*)",
       "destination": "/",
       "permanent": false
