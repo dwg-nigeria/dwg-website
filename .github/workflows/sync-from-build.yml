@@ -1,0 +1,30 @@
+# Brings commits made in the Claude build workspace into main.
+# The build workspace publishes a read-only copy of the repo (git mirror) on Vercel;
+# this job fast-forwards main to it. Vercel then deploys main to production.
+# It never rewrites history: if main has commits the mirror lacks, it stops.
+name: Sync from build mirror
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    env:
+      MIRROR: https://dwg-git-mirror.vercel.app/dwg.git
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Fast-forward main to the build mirror
+        run: |
+          git fetch "$MIRROR" main:mirror-main
+          if git merge-base --is-ancestor mirror-main HEAD; then
+            echo "main already contains the mirror. Nothing to do."; exit 0
+          fi
+          git merge-base --is-ancestor HEAD mirror-main || { echo "::error::Mirror is not a fast-forward of main. Resolve in the build workspace."; exit 1; }
+          git push origin mirror-main:main
+          echo "main is now $(git rev-parse --short mirror-main)"
