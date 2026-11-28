@@ -22,24 +22,19 @@ const isCurrent = (href: string) => path === href || (href !== '/' && path.start
 const tel = settings.phone?.replace(/\s+/g, '')
 ---
 
-<header class="site-header">
-<div class="utility" data-pagefind-ignore>
+<div class="utility" role="region" aria-label="Contact and search" data-pagefind-ignore>
   <div class="wrap">
     <ul aria-label="Contact">
-      {settings.phone && <li><a href={`tel:${tel}`}><Icon name="phone" />{settings.phone}</a></li>}
-      {settings.email && <li><a href={`mailto:${settings.email}`}><Icon name="mail" />{settings.email}</a></li>}
+      {settings.phone && <li><a href={`tel:${tel}`}><Icon name="phone" /><span class="full">{settings.phone}</span><span class="short" aria-hidden="true">Call</span></a></li>}
+      {settings.email && <li><a href={`mailto:${settings.email}`}><Icon name="mail" /><span class="full">{settings.email}</span><span class="short" aria-hidden="true">Email</span></a></li>}
     </ul>
     <ul>
       <li><a href="/search/"><Icon name="search" />Search</a></li>
-      <li>
-        <button class="a11y-toggle" type="button" aria-expanded="false" aria-controls="a11y-panel">
-          <Icon name="access" />Accessibility
-        </button>
-      </li>
     </ul>
   </div>
-  <A11yPanel />
 </div>
+
+<header class="site-header" data-pagefind-ignore>
   <div class="stripe deco" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
   <div class="wrap bar">
     <a class="brand" href="/" aria-label={`${settings.title || 'Disability Working Group'}: home`}>
@@ -51,9 +46,6 @@ const tel = settings.phone?.replace(/\s+/g, '')
         )
       }
     </a>
-    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" hidden>
-      <Icon name="menu" />Menu
-    </button>
     <nav class="site-nav" id="site-nav" aria-label="Main" data-open="false">
       <ul>
         {
@@ -68,7 +60,16 @@ const tel = settings.phone?.replace(/\s+/g, '')
         <li class="nav-cta"><a href="/members/join/" aria-current={path.startsWith('/members/join') ? 'page' : undefined}>Join DWG</a></li>
       </ul>
     </nav>
+    <div class="bar-actions">
+      <button class="a11y-toggle" type="button" aria-expanded="false" aria-controls="a11y-panel">
+        <Icon name="access" /><span class="a11y-label">Accessibility</span>
+      </button>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" hidden>
+        <Icon name="menu" />Menu
+      </button>
+    </div>
   </div>
+  <A11yPanel />
 </header>
 
 <script is:inline>
@@ -82,8 +83,31 @@ const tel = settings.phone?.replace(/\s+/g, '')
       nav.setAttribute('data-open', String(open))
     }
     btn.addEventListener('click', function () { set(btn.getAttribute('aria-expanded') !== 'true') })
+    // Close the mobile menu after choosing a link on the same page
+    nav.addEventListener('click', function (e) { if (e.target.closest('a')) set(false) })
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape' && btn.getAttribute('aria-expanded') === 'true') { set(false); btn.focus() }
     })
+  })()
+  // Sticky header: compact state on scroll, and keep focused/anchored items clear of it (WCAG 2.4.11)
+  ;(function () {
+    var h = document.querySelector('.site-header')
+    if (!h) return
+    var root = document.documentElement
+    function measure() { root.style.setProperty('--header-h', (getComputedStyle(h).position === 'sticky' ? h.offsetHeight : 0) + 'px') }
+    var ticking = false
+    function onScroll() {
+      if (ticking) return
+      ticking = true
+      requestAnimationFrame(function () {
+        h.classList.toggle('is-scrolled', window.scrollY > 48)
+        measure()
+        ticking = false
+      })
+    }
+    window.addEventListener('scroll', onScroll, {passive: true})
+    window.addEventListener('resize', measure)
+    new MutationObserver(measure).observe(root, {attributes: true, attributeFilter: ['data-text', 'data-spacing']})
+    measure(); onScroll()
   })()
 </script>
