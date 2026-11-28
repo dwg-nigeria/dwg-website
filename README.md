@@ -15,17 +15,6 @@ Sanity project: `yur3yvdd`, dataset `production`.
 
 **Content changes:** staff press **Publish** in the Studio; a Sanity webhook calls the Vercel deploy hook and the site rebuilds (about 1 to 2 minutes).
 
-### Temporary route while the Claude build workspace cannot push
-
-The Claude build session has no write access to this repo. Until it does, changes reach GitHub like this:
-
-1. Commit in the build workspace.
-2. `scripts/publish-mirror.sh` publishes a read-only git copy to `https://dwg-git-mirror.vercel.app/dwg.git`.
-3. Run the **Sync from build mirror** action (Actions tab > Run workflow). It fast-forwards `main` to the mirror and never rewrites history.
-4. The push to `main` triggers the normal Vercel production deploy.
-
-Developers with GitHub access just push to `main` as usual; the mirror is not involved.
-
 A daily scheduled rebuild keeps "upcoming" vs "past" events correct (see `.github/workflows/`).
 
 ## Design rules built into the code
