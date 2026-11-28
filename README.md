@@ -46,7 +46,8 @@ Copy `web/.env.example` to `web/.env` for local settings.
 ### Studio project (second Vercel project, same repository)
 
 - Root directory: `studio`
-- Framework preset: Other (`studio/vercel.json` sets build `pnpm build`, output `dist`, and sends every path to the Studio app)
+- Application preset: Sanity (Vercel detects it). Leave the build, output and install overrides off. `studio/vercel.json` pins build `pnpm build` and output `dist`, sends every path to the Studio app, and adds noindex and security headers.
+- Do not add Vercel's optional "Sanity" integration: the Studio already uses project `yur3yvdd`.
 - No environment variables: the project ID and dataset are in `studio/sanity.config.ts`
 - After the first deploy, add the Studio's production URL in sanity.io/manage > project `yur3yvdd` > API > CORS origins, with **Allow credentials** ticked. Without it editors cannot log in. Do not add a `*.vercel.app` wildcard: with credentials allowed, any Vercel site could act as a logged-in editor.
 - Studio preview deployments for pull requests will not log in (their URLs are not CORS origins). Test schema changes locally with `pnpm dev`.
