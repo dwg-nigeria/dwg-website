@@ -16,5 +16,9 @@ jobs:
         env:
           HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
         run: |
-          if [ -z "$HOOK" ]; then echo "VERCEL_DEPLOY_HOOK secret not set; skipping"; exit 0; fi
-          curl -fsS -X POST "$HOOK"
+          # Fail loudly (red run + GitHub email) instead of skipping, so a missing hook is noticed
+          if [ -z "$HOOK" ]; then
+            echo "::error::VERCEL_DEPLOY_HOOK secret is not set. Events will not move from upcoming to past. Add it under Settings > Secrets and variables > Actions."
+            exit 1
+          fi
+          curl -fsS --retry 3 --retry-delay 10 -X POST "$HOOK"
