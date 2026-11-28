@@ -2,6 +2,7 @@
 /** Generic CMS pages: accessibility statement, privacy notice and any other simple page. */
 import Base from '../layouts/Base.astro'
 import RichText from '../components/RichText.astro'
+import PageHero from '../components/PageHero.astro'
 import {getOtherPages, type Page} from '../lib/queries'
 
 export async function getStaticPaths() {
@@ -30,11 +31,8 @@ const {page} = Astro.props as {page: Page}
 ---
 
 <Base title={page.title} description={page.seoDescription || page.summary}>
-  <div class="wrap">
-    <header class="page-head">
-      <h1>{page.title}</h1>
-      {page.summary && <p>{page.summary}</p>}
-    </header>
+  <PageHero title={page.title} lead={page.summary} />
+  <div class="wrap page-body">
     <RichText value={page.body} />
   </div>
 </Base>

@@ -1,13 +1,11 @@
 ---
 import Base from '../layouts/Base.astro'
+import PageHero from '../components/PageHero.astro'
 ---
 
 <Base title="Search" description="Search the DWG Nigeria website.">
-  <div class="wrap">
-    <header class="page-head">
-      <h1>Search</h1>
-      <p>Search news, events, resources and pages.</p>
-    </header>
+  <PageHero title="Search" lead="Search news, events, resources and pages." />
+  <div class="wrap page-body">
     <div id="search" data-pagefind-ignore></div>
     <noscript><p>Search needs JavaScript. Use the menu to browse <a href="/resources/">resources</a> or <a href="/news/">news</a>.</p></noscript>
   </div>

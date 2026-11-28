@@ -105,6 +105,13 @@ export const event = defineType({
     }),
     defineField({name: 'start', title: 'Starts', type: 'datetime', validation: (Rule) => Rule.required()}),
     defineField({
+      name: 'showTime',
+      title: 'Show start time',
+      type: 'boolean',
+      initialValue: true,
+      description: 'Untick when only the date is known (the time is then hidden on the site).',
+    }),
+    defineField({
       name: 'end',
       title: 'Ends',
       type: 'datetime',
@@ -244,6 +251,8 @@ export const organisation = defineType({
           {title: 'Government', value: 'government'},
           {title: 'UN agency', value: 'un'},
           {title: 'Donor', value: 'donor'},
+          {title: 'Academic / research', value: 'academic'},
+          {title: 'Other', value: 'other'},
         ],
       },
       validation: (Rule) => Rule.required(),

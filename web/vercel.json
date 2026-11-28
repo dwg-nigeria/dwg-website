@@ -72,12 +72,12 @@
     },
     {
       "source": "/iwd-2024/",
-      "destination": "/events/",
+      "destination": "/events/iwd-2024/",
       "permanent": true
     },
     {
       "source": "/zero-discrimination-day/",
-      "destination": "/events/",
+      "destination": "/events/zero-discrimination-day-2024/",
       "permanent": true
     },
     {
@@ -92,7 +92,7 @@
     },
     {
       "source": "/jan-2024-coordination-meeting/",
-      "destination": "/news/jan-2024-coordination-meeting/",
+      "destination": "/events/jan-2024-coordination-meeting/",
       "permanent": true
     },
     {

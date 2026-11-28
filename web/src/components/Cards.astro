@@ -1,11 +1,12 @@
 ---
 /**
  * List renderers for news, events and resources.
- * Each card is an <li> inside a <ul class="grid"> so screen readers announce the count.
+ * Lists are real <ul>s so screen readers announce the number of items.
  */
 import type {EventCard, PostCard, ResourceCard} from '../lib/queries'
 import {EVENT_TYPES, RESOURCE_TYPES, formatBytes, formatDate, formatTime} from '../lib/format'
 import SanityImage from './SanityImage.astro'
+import Icon from './Icon.astro'
 
 type Props =
   | {kind: 'post'; items: PostCard[]; headingLevel?: 2 | 3}
@@ -14,63 +15,84 @@ type Props =
 
 const props = Astro.props
 const H = props.headingLevel === 2 ? 'h2' : 'h3'
+const TZ = 'Africa/Lagos'
+const part = (iso: string, o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('en-GB', {timeZone: TZ, ...o}).format(new Date(iso))
 ---
 
-<ul class="grid" role="list">
-  {
-    props.kind === 'post' &&
-      props.items.map((p) => (
+{
+  props.kind === 'post' && (
+    <ul class="grid grid--3" role="list">
+      {props.items.map((p) => (
         <li class="card">
-          <SanityImage image={p.image} width={480} height={270} sizes="(max-width: 48rem) 100vw, 33vw" />
-          <H>
-            <a href={`/news/${p.slug}/`}>{p.title}</a>
-          </H>
+          {p.image?.asset && (
+            <div class="card-media">
+              <SanityImage image={p.image} width={560} height={315} sizes="(max-width: 48rem) 100vw, 33vw" />
+            </div>
+          )}
           <p class="meta">
             <time datetime={p.publishedAt}>{formatDate(p.publishedAt)}</time>
           </p>
-          {p.summary && <p>{p.summary}</p>}
-        </li>
-      ))
-  }
-  {
-    props.kind === 'event' &&
-      props.items.map((e) => (
-        <li class="card">
-          <span class="tag">{EVENT_TYPES[e.eventType] || 'Event'}</span>
           <H>
-            <a href={`/events/${e.slug}/`}>{e.title}</a>
+            <a href={`/news/${p.slug}/`}>{p.title}</a>
           </H>
-          <p class="meta">
-            <time datetime={e.start}>
-              {formatDate(e.start)}, {formatTime(e.start)}
-            </time>
-            {(e.venue || e.state) && <> · {[e.venue, e.lga, e.state].filter(Boolean).join(', ')}</>}
-            {e.mode && e.mode !== 'In person' && <> · {e.mode}</>}
-          </p>
-          {e.summary && <p>{e.summary}</p>}
+          {p.summary && <p>{p.summary}</p>}
+          <span class="card-foot link-arrow" aria-hidden="true">
+            Read more <Icon name="arrow" />
+          </span>
         </li>
-      ))
-  }
-  {
-    props.kind === 'resource' &&
-      props.items.map((r) => (
+      ))}
+    </ul>
+  )
+}
+
+{
+  props.kind === 'event' && (
+    <ul class="events" role="list">
+      {props.items.map((e) => (
+        <li class="event-row">
+          <div class="datebox" aria-hidden="true">
+            <span class="m">{part(e.start, {month: 'short'})}</span>
+            <span class="d">{part(e.start, {day: 'numeric'})}</span>
+            <span class="y">{part(e.start, {year: 'numeric'})}</span>
+          </div>
+          <div>
+            <span class="tag">{EVENT_TYPES[e.eventType] || 'Event'}</span>
+            <H style="margin-top:.4rem">
+              <a href={`/events/${e.slug}/`}>{e.title}</a>
+            </H>
+            <p class="meta">
+              <time datetime={e.start}>{e.showTime !== false ? `${formatDate(e.start)}, ${formatTime(e.start)}` : formatDate(e.start)}</time>
+              {(e.venue || e.state) && <> · {[e.venue, e.state].filter(Boolean).join(', ')}</>}
+              {e.mode && e.mode !== 'In person' && <> · {e.mode}</>}
+            </p>
+            {e.summary && <p>{e.summary}</p>}
+          </div>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+{
+  props.kind === 'resource' && (
+    <ul class="grid grid--3" role="list">
+      {props.items.map((r) => (
         <li class="card" data-type={r.resourceType}>
-          <span class="tag">{RESOURCE_TYPES[r.resourceType] || 'Resource'}</span>
+          <span class="tag tag--green">
+            <Icon name="file" />
+            {RESOURCE_TYPES[r.resourceType] || 'Resource'}
+          </span>
           <H>
             <a href={`/resources/${r.slug}/`}>{r.title}</a>
           </H>
-          <p class="meta">
+          {r.summary && <p>{r.summary.length > 180 ? `${r.summary.slice(0, 177).trim()}…` : r.summary}</p>}
+          <p class="meta card-foot">
             <time datetime={r.publishedAt}>{formatDate(r.publishedAt, {day: undefined})}</time>
-            {r.fileUrl && (
-              <>
-                {' '}
-                · {(r.fileExt || 'file').toUpperCase()}, {formatBytes(r.fileSize)}
-              </>
-            )}
-            {r.accessibleFormat && <> · Accessible format</>}
+            {r.fileUrl && <> · {(r.fileExt || 'file').toUpperCase()}, {formatBytes(r.fileSize)}</>}
+            {!r.fileUrl && r.externalUrl && <> · External link</>}
           </p>
-          {r.summary && <p>{r.summary}</p>}
         </li>
-      ))
-  }
-</ul>
+      ))}
+    </ul>
+  )
+}

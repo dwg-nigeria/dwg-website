@@ -1,49 +1,68 @@
 ---
 import type {Settings} from '../lib/queries'
+import {imageUrl} from '../lib/sanity'
 
 interface Props {
   settings: Settings
 }
 const {settings} = Astro.props
 const year = new Date().getFullYear()
+const name = settings.title || 'Disability Working Group Nigeria'
 ---
 
 <footer class="site-footer" data-pagefind-ignore>
+  <div class="stripe deco" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
   <div class="wrap">
     <div class="footer-grid">
+      <section aria-labelledby="f-about">
+        <h2 id="f-about" class="visually-hidden">About the Disability Working Group</h2>
+        <div class="footer-brand">
+          {settings.logo?.asset && <img src={imageUrl(settings.logo, 440)} width="224" height="60" alt={name} loading="lazy" />}
+        </div>
+        <p>
+          A network of organisations of persons with disabilities, NGOs, UN agencies and government working for
+          disability inclusion in humanitarian and development response.
+        </p>
+        {settings.tagline && <p><strong>“{settings.tagline}”</strong></p>}
+      </section>
+
+      <section aria-labelledby="f-links">
+        <h2 id="f-links">Explore</h2>
+        <ul>
+          <li><a href="/about/">About DWG</a></li>
+          <li><a href="/members/">Member directory</a></li>
+          <li><a href="/members/join/">Become a member</a></li>
+          <li><a href="/resources/">Reports and resources</a></li>
+          <li><a href="/events/">Events</a></li>
+          <li><a href="/about/faqs/">FAQs</a></li>
+        </ul>
+      </section>
+
       <section aria-labelledby="f-contact">
         <h2 id="f-contact">Contact</h2>
         <ul>
           {settings.email && <li><a href={`mailto:${settings.email}`}>{settings.email}</a></li>}
           {settings.phone && <li><a href={`tel:${settings.phone.replace(/\s+/g, '')}`}>{settings.phone}</a></li>}
           {settings.address && <li>{settings.address}</li>}
-          {!settings.email && !settings.phone && <li><a href="/contact/">Contact page</a></li>}
+          <li><a href="/contact/">Contact page</a></li>
         </ul>
-      </section>
-
-      <section aria-labelledby="f-links">
-        <h2 id="f-links">Quick links</h2>
-        <ul>
-          <li><a href="/members/join/">Become a member</a></li>
-          <li><a href="/resources/">Reports and resources</a></li>
-          <li><a href="/about/faqs/">FAQs</a></li>
-          <li><a href="/accessibility/">Accessibility statement</a></li>
-          <li><a href="/privacy/">Privacy notice</a></li>
-        </ul>
+        {
+          settings.social?.length ? (
+            <ul aria-label="Social media">
+              {settings.social.map((s) => (
+                <li><a href={s.url} rel="noopener">{s.platform}</a></li>
+              ))}
+            </ul>
+          ) : null
+        }
       </section>
 
       <section aria-labelledby="f-safeguarding">
         <h2 id="f-safeguarding">Report abuse or exploitation</h2>
-        {
-          settings.safeguardingText ? (
-            <p>{settings.safeguardingText}</p>
-          ) : (
-            <p>
-              This website does not take safeguarding reports. Contact a PSEA focal point or the
-              PSEA Network reporting channels in your area.
-            </p>
-          )
-        }
+        <p>
+          {settings.safeguardingText ||
+            'This website does not take safeguarding reports. Contact a PSEA focal point or the PSEA Network reporting channels in your area.'}
+        </p>
         {
           settings.safeguardingLinks?.length ? (
             <ul>
@@ -54,26 +73,10 @@ const year = new Date().getFullYear()
           ) : null
         }
       </section>
-
-      {
-        settings.social?.length ? (
-          <section aria-labelledby="f-social">
-            <h2 id="f-social">Follow DWG</h2>
-            <ul>
-              {settings.social.map((s) => (
-                <li>
-                  <a href={s.url} rel="noopener">
-                    {s.platform}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ) : null
-      }
     </div>
-    <p class="footer-bottom">
-      &copy; {year} {settings.title || 'Disability Working Group Nigeria'}
-    </p>
+    <div class="footer-bottom">
+      <p style="margin:0">&copy; {year} {name}</p>
+      <p style="margin:0"><a href="/accessibility/">Accessibility</a> · <a href="/privacy/">Privacy</a> · <a href="/sitemap.xml">Sitemap</a></p>
+    </div>
   </div>
 </footer>

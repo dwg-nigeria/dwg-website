@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro'
 import Cards from '../../components/Cards.astro'
+import PageHero from '../../components/PageHero.astro'
 import {getResources} from '../../lib/queries'
 import {RESOURCE_TYPES} from '../../lib/format'
 
@@ -9,11 +10,8 @@ const types = Object.entries(RESOURCE_TYPES).filter(([k]) => resources.some((r) 
 ---
 
 <Base title="Resources" description="Reports, assessments, guidance and meeting documents from DWG Nigeria.">
-  <div class="wrap">
-    <header class="page-head">
-      <h1>Resources</h1>
-      <p>Reports, assessments, tools and meeting documents. File sizes are shown so you can plan downloads on mobile data.</p>
-    </header>
+  <PageHero eyebrow="Resources" title="Reports, data and tools" lead="Assessments, reports, guidance and meeting documents. File sizes are shown so you can plan downloads on mobile data." />
+  <div class="wrap page-body">
 
     {
       types.length > 1 && (

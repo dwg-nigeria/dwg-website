@@ -1,31 +1,26 @@
 ---
 import Base from '../../layouts/Base.astro'
 import Cards from '../../components/Cards.astro'
+import PageHero from '../../components/PageHero.astro'
 import {getEvents} from '../../lib/queries'
 import {isUpcoming} from '../../lib/format'
 
-// Note: "upcoming" is decided at build time. Publishing any change in Sanity triggers a rebuild;
-// a scheduled daily rebuild keeps the split current (see README).
+// "Upcoming" is decided at build time; publishing in Sanity and the daily rebuild keep it current.
 const events = await getEvents()
 const upcoming = events.filter((e) => isUpcoming(e.start, e.end)).reverse()
 const past = events.filter((e) => !isUpcoming(e.start, e.end))
 ---
 
 <Base title="Events" description="DWG coordination meetings, trainings and international days.">
-  <div class="wrap">
-    <header class="page-head">
-      <h1>Events</h1>
-      <p>Coordination meetings, trainings and international days observed by DWG members.</p>
-    </header>
-
+  <PageHero eyebrow="Events" title="Events and observances" lead="Coordination meetings, trainings and international days marked by DWG members." />
+  <div class="wrap page-body">
     <section aria-labelledby="upcoming">
       <h2 id="upcoming">Upcoming</h2>
-      {upcoming.length ? <Cards kind="event" items={upcoming} /> : <p class="empty">No upcoming events listed.</p>}
+      {upcoming.length ? <Cards kind="event" items={upcoming} /> : <p class="empty">No upcoming events are listed yet. Coordination meetings are held monthly: <a href="/contact/">contact the secretariat</a> for the next date.</p>}
     </section>
-
     {
       past.length > 0 && (
-        <section aria-labelledby="past">
+        <section aria-labelledby="past" style="margin-top:var(--s4)">
           <h2 id="past">Past events</h2>
           <Cards kind="event" items={past} />
         </section>

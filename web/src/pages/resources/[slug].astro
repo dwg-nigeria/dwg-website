@@ -1,5 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro'
+import Icon from '../../components/Icon.astro'
+import PageHero from '../../components/PageHero.astro'
 import SanityImage from '../../components/SanityImage.astro'
 import {getResource, getResources} from '../../lib/queries'
 import {RESOURCE_TYPES, formatBytes, formatDate} from '../../lib/format'
@@ -12,44 +14,52 @@ export async function getStaticPaths() {
 const r = await getResource(Astro.params.slug!)
 if (!r) return Astro.redirect('/404/')
 const ext = (r.fileExt || '').toUpperCase()
+const big = (r.fileSize || 0) > 5 * 1024 * 1024
 ---
 
 <Base title={r.title} description={r.summary}>
-  <article class="wrap">
-    <nav aria-label="Breadcrumb" class="meta"><a href="/resources/">Resources</a></nav>
-    <header class="page-head">
-      <p class="eyebrow">{RESOURCE_TYPES[r.resourceType] || 'Resource'}</p>
-      <h1>{r.title}</h1>
-      <p class="meta">Published <time datetime={r.publishedAt}>{formatDate(r.publishedAt)}</time>{r.publishers?.length ? ` by ${r.publishers.join(', ')}` : ''}</p>
-    </header>
-
-    <div class="hero-grid">
-      <div class="prose">
-        {r.summary && <p>{r.summary}</p>}
-        <div class="download">
-          {
-            r.fileUrl && (
-              <a class="btn" href={`${r.fileUrl}?dl=`} download>
-                Download {ext} ({formatBytes(r.fileSize)})
-              </a>
-            )
-          }
-          {
-            r.externalUrl && (
-              <a class={r.fileUrl ? 'btn btn--ghost' : 'btn'} href={r.externalUrl} rel="noopener">
-                View on external site
-              </a>
-            )
-          }
-        </div>
-        <ul class="meta">
-          {r.language && <li>Language: {r.language}</li>}
-          <li>{r.accessibleFormat ? 'Accessible format: yes (screen-reader friendly)' : 'Accessible format: not confirmed. Contact us if you need another format.'}</li>
-          {r.states?.length ? <li>States covered: {r.states.join(', ')}</li> : null}
-          {r.themes?.length ? <li>Themes: {r.themes.join(', ')}</li> : null}
-        </ul>
+  <PageHero eyebrow={RESOURCE_TYPES[r.resourceType] || 'Resource'} title={r.title} crumbs={[{href: '/resources/', label: 'Resources'}]} />
+  <article class="wrap page-body two-col">
+    <div class="prose">
+      {r.summary && <p class="lead">{r.summary}</p>}
+      <div class="download">
+        {
+          r.fileUrl && (
+            <a class="btn" href={`${r.fileUrl}?dl=`} download>
+              <Icon name="download" />
+              Download {ext} ({formatBytes(r.fileSize)})
+            </a>
+          )
+        }
+        {
+          r.externalUrl && (
+            <a class={r.fileUrl ? 'btn btn--ghost' : 'btn'} href={r.externalUrl} rel="noopener">
+              <Icon name="external" />
+              Open external link
+            </a>
+          )
+        }
       </div>
-      <SanityImage image={r.cover} width={480} height={640} sizes="(max-width: 48rem) 100vw, 480px" />
+      {big && <p class="notice">This is a large file. On mobile data, consider downloading it over Wi-Fi.</p>}
+      {
+        !r.accessibleFormat && (
+          <p class="meta">
+            This document may not work well with screen readers. <a href="/contact/">Contact us</a> to request an accessible format.
+          </p>
+        )
+      }
     </div>
+    <aside class="aside-box" aria-labelledby="about-doc">
+      <SanityImage image={r.cover} width={480} sizes="(max-width: 60rem) 100vw, 320px" />
+      <h2 id="about-doc" style="margin-top:var(--s2)">About this document</h2>
+      <dl class="facts" style="grid-template-columns:1fr">
+        <dt>Published</dt><dd><time datetime={r.publishedAt}>{formatDate(r.publishedAt)}</time></dd>
+        {r.publishers?.length ? <><dt>Published by</dt><dd>{r.publishers.join(', ')}</dd></> : null}
+        {r.language && <><dt>Language</dt><dd>{r.language}</dd></>}
+        {r.states?.length ? <><dt>States covered</dt><dd>{r.states.join(', ')}</dd></> : null}
+        {r.themes?.length ? <><dt>Themes</dt><dd>{r.themes.join(', ')}</dd></> : null}
+        <dt>Accessible format</dt><dd>{r.accessibleFormat ? 'Yes' : 'Not confirmed'}</dd>
+      </dl>
+    </aside>
   </article>
 </Base>

@@ -1,5 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro'
+import Icon from '../../components/Icon.astro'
+import PageHero from '../../components/PageHero.astro'
 import SanityImage from '../../components/SanityImage.astro'
 import {getOrgs} from '../../lib/queries'
 import {ORG_TYPES} from '../../lib/format'
@@ -7,18 +9,14 @@ import {ORG_TYPES} from '../../lib/format'
 const [members, partners] = await Promise.all([getOrgs('member'), getOrgs('partner')])
 const states = [...new Set(members.flatMap((m) => m.states || []))].sort()
 const types = Object.entries(ORG_TYPES).filter(([k]) => members.some((m) => m.orgType === k))
+const partnerOnly = partners.filter((p) => !p.roles.includes('member'))
 ---
 
 <Base title="Members" description="Organisations that make up the Disability Working Group Nigeria.">
-  <div class="wrap">
-    <header class="page-head">
-      <h1>Members</h1>
-      <p>
-        DWG brings together organisations of persons with disabilities, national and international NGOs,
-        UN agencies and government. <a href="/members/join/">Find out how to join</a>.
-      </p>
-    </header>
-
+  <PageHero eyebrow="Our network" title="Member organisations" lead="Organisations of persons with disabilities, national and international NGOs, UN agencies and government working together through DWG.">
+    <p style="margin-top:var(--s2)"><a class="btn" href="/members/join/">Become a member <Icon name="arrow" /></a></p>
+  </PageHero>
+  <div class="wrap page-body">
     {
       members.length > 1 && (
         <form class="filters" data-org-filter aria-label="Filter members">
@@ -26,9 +24,7 @@ const types = Object.entries(ORG_TYPES).filter(([k]) => members.some((m) => m.or
             <label for="f-type">Organisation type</label>
             <select id="f-type" name="type">
               <option value="">All types</option>
-              {types.map(([v, l]) => (
-                <option value={v}>{l}</option>
-              ))}
+              {types.map(([v, l]) => <option value={v}>{l}</option>)}
             </select>
           </div>
           {states.length > 0 && (
@@ -36,37 +32,28 @@ const types = Object.entries(ORG_TYPES).filter(([k]) => members.some((m) => m.or
               <label for="f-state">State</label>
               <select id="f-state" name="state">
                 <option value="">All states</option>
-                {states.map((s) => (
-                  <option value={s}>{s}</option>
-                ))}
+                {states.map((s) => <option value={s}>{s}</option>)}
               </select>
             </div>
           )}
-          <div class="field">
-            <label>
-              <input type="checkbox" name="opd" /> Led by persons with disabilities
-            </label>
-          </div>
-          <p class="meta" aria-live="polite" data-filter-count />
+          <label class="check"><input type="checkbox" name="opd" /> Led by persons with disabilities</label>
+          <p class="meta" aria-live="polite" data-filter-count style="margin:0 0 .75rem"></p>
         </form>
       )
     }
 
     {
       members.length ? (
-        <ul class="grid" role="list">
+        <ul class="grid grid--3" role="list" data-org-list>
           {members.map((m) => (
-            <li class="card" data-type={m.orgType} data-states={(m.states || []).join('|')} data-opd={m.opdLed ? '1' : '0'}>
-              <SanityImage image={m.logo} width={240} height={72} class="org-logo" sizes="240px" />
-              <h2 style="font-size: var(--step-1); margin: 0;">
-                {m.website ? <a href={m.website} rel="noopener">{m.name}</a> : m.name}
-                {m.acronym && <span class="meta"> ({m.acronym})</span>}
-              </h2>
+            <li class="card org-card" data-type={m.orgType} data-states={(m.states || []).join('|')} data-opd={m.opdLed ? '1' : '0'}>
+              <div class="org-logo"><SanityImage image={{...m.logo, alt: ''}} width={360} sizes="180px" /></div>
+              <h2>{m.website ? <a href={m.website} rel="noopener">{m.name}</a> : m.name}</h2>
               <p class="meta">
                 {ORG_TYPES[m.orgType] || m.orgType}
-                {m.opdLed && ' · Led by persons with disabilities'}
+                {m.states?.length ? ` · ${m.states.join(', ')}` : ''}
               </p>
-              {m.states?.length ? <p class="meta">States: {m.states.join(', ')}</p> : null}
+              {m.opdLed && <span class="tag tag--green">Led by persons with disabilities</span>}
               {m.description && <p>{m.description}</p>}
             </li>
           ))}
@@ -77,16 +64,17 @@ const types = Object.entries(ORG_TYPES).filter(([k]) => members.some((m) => m.or
     }
 
     {
-      partners.length > 0 && (
-        <section aria-labelledby="partners">
+      partnerOnly.length > 0 && (
+        <section aria-labelledby="partners" style="margin-top:var(--s5)">
           <h2 id="partners">Partners</h2>
-          <ul class="grid" role="list">
-            {partners.map((p) => (
-              <li class="card">
-                <SanityImage image={p.logo} width={240} height={72} class="org-logo" sizes="240px" />
-                <p>
-                  <strong>{p.website ? <a href={p.website} rel="noopener">{p.name}</a> : p.name}</strong>
-                </p>
+          <p class="lead">DWG thanks the partners that support its work.</p>
+          <ul class="logo-wall" role="list">
+            {partnerOnly.map((p) => (
+              <li>
+                <div style="text-align:center">
+                  <SanityImage image={{...p.logo, alt: ''}} width={240} sizes="168px" />
+                  <p class="name">{p.name}</p>
+                </div>
               </li>
             ))}
           </ul>
@@ -100,14 +88,12 @@ const types = Object.entries(ORG_TYPES).filter(([k]) => members.some((m) => m.or
   ;(function () {
     var form = document.querySelector('[data-org-filter]')
     if (!form) return
-    var items = document.querySelectorAll('.grid > li[data-type]')
+    var items = document.querySelectorAll('[data-org-list] > li')
     var count = form.querySelector('[data-filter-count]')
     function apply() {
       var t = form.type.value, s = form.state ? form.state.value : '', opd = form.opd.checked, shown = 0
       items.forEach(function (li) {
-        var ok = (!t || li.dataset.type === t) &&
-          (!s || li.dataset.states.split('|').indexOf(s) > -1) &&
-          (!opd || li.dataset.opd === '1')
+        var ok = (!t || li.dataset.type === t) && (!s || li.dataset.states.split('|').indexOf(s) > -1) && (!opd || li.dataset.opd === '1')
         li.hidden = !ok
         if (ok) shown++
       })

@@ -43,6 +43,8 @@ export const ORG_TYPES: Record<string, string> = {
   government: 'Government',
   un: 'UN agency',
   donor: 'Donor',
+  academic: 'Academic / research',
+  other: 'Other',
 }
 
 export function isUpcoming(start?: string, end?: string) {

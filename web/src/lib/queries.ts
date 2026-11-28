@@ -26,7 +26,7 @@ export type Home = {
   intro?: string
   areasOfWork?: {title: string; summary?: string}[]
   stats?: Stat[]
-  featuredResources?: ResourceCard[]
+  featuredResources?: (ResourceCard & {cover?: Img})[]
 }
 export type PostCard = {title: string; slug: string; publishedAt: string; summary?: string; image?: Img}
 export type Post = PostCard & {body?: unknown[]; seoDescription?: string; themes?: string[]; relatedResources?: ResourceCard[]}
@@ -36,6 +36,7 @@ export type EventCard = {
   eventType: string
   start: string
   end?: string
+  showTime?: boolean
   mode?: string
   venue?: string
   state?: string
@@ -81,7 +82,7 @@ export type Page = {title: string; slug: string; summary?: string; body?: unknow
 
 // ---------- Projections ----------
 const postCard = `title, "slug": slug.current, publishedAt, summary, image`
-const eventCard = `title, "slug": slug.current, eventType, start, end, mode, venue, state, lga, summary`
+const eventCard = `title, "slug": slug.current, eventType, start, end, showTime, mode, venue, state, lga, summary`
 const resourceCard = `title, "slug": slug.current, resourceType, publishedAt, summary,
   "fileUrl": file.asset->url, "fileSize": file.asset->size, "fileExt": file.asset->extension,
   externalUrl, accessibleFormat, language`
@@ -91,7 +92,7 @@ export const getSettings = () => load<Settings>(`*[_id == "siteSettings"][0]`, {
 
 export const getHome = () =>
   load<Home>(
-    `*[_id == "homePage"][0]{..., "featuredResources": featuredResources[]->{${resourceCard}}}`,
+    `*[_id == "homePage"][0]{..., "featuredResources": featuredResources[]->{${resourceCard}, cover}}`,
     {},
     {},
   )

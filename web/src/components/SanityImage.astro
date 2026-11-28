@@ -5,18 +5,23 @@ import {imageUrl} from '../lib/sanity'
 interface Props {
   image: Img | undefined
   width: number
+  /** Crop to this height. Omit to keep the original aspect ratio. */
   height?: number
   class?: string
   eager?: boolean
   sizes?: string
 }
 const {image, width, height, class: className, eager = false, sizes = '(max-width: 48rem) 100vw, 50vw'} = Astro.props
-const hasImage = !!image?.asset
+const ref = image?.asset?._ref || ''
+const hasImage = !!ref
+// Sanity refs encode the original size: image-<id>-<w>x<h>-<ext>
+const m = ref.match(/-(\d+)x(\d+)-/)
+const ratio = height ? height / width : m ? Number(m[2]) / Number(m[1]) : 0.5625
+const outH = Math.round(width * ratio)
 const alt = image?.alt === 'decorative' ? '' : image?.alt || ''
-const widths = [width / 2, width, width * 1.5].map(Math.round)
-const ratio = height ? height / width : undefined
+const widths = [Math.round(width / 2), width, Math.round(width * 1.5)]
 const srcset = hasImage
-  ? widths.map((w) => `${imageUrl(image!, w, ratio ? Math.round(w * ratio) : undefined)} ${w}w`).join(', ')
+  ? widths.map((w) => `${imageUrl(image!, w, height ? Math.round(w * ratio) : undefined)} ${w}w`).join(', ')
   : ''
 ---
 
@@ -27,10 +32,11 @@ const srcset = hasImage
       srcset={srcset}
       sizes={sizes}
       width={width}
-      height={height ?? Math.round(width * 0.5625)}
+      height={outH}
       alt={alt}
       class={className}
       loading={eager ? 'eager' : 'lazy'}
+      fetchpriority={eager ? 'high' : undefined}
       decoding="async"
     />
   )

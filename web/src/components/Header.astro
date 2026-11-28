@@ -1,6 +1,8 @@
 ---
 import type {Settings} from '../lib/queries'
 import {imageUrl} from '../lib/sanity'
+import Icon from './Icon.astro'
+import A11yPanel from './A11yPanel.astro'
 
 interface Props {
   settings: Settings
@@ -15,28 +17,42 @@ const nav = [
   {href: '/news/', label: 'News'},
   {href: '/events/', label: 'Events'},
   {href: '/contact/', label: 'Contact'},
-  {href: '/search/', label: 'Search'},
 ]
-const isCurrent = (href: string) => path === href || path.startsWith(href)
+const isCurrent = (href: string) => path === href || (href !== '/' && path.startsWith(href) && !path.startsWith('/members/join'))
+const tel = settings.phone?.replace(/\s+/g, '')
 ---
 
 <header class="site-header">
+<div class="utility" data-pagefind-ignore>
   <div class="wrap">
-    <a class="brand" href="/">
+    <ul aria-label="Contact">
+      {settings.phone && <li><a href={`tel:${tel}`}><Icon name="phone" />{settings.phone}</a></li>}
+      {settings.email && <li><a href={`mailto:${settings.email}`}><Icon name="mail" />{settings.email}</a></li>}
+    </ul>
+    <ul>
+      <li><a href="/search/"><Icon name="search" />Search</a></li>
+      <li>
+        <button class="a11y-toggle" type="button" aria-expanded="false" aria-controls="a11y-panel">
+          <Icon name="access" />Accessibility
+        </button>
+      </li>
+    </ul>
+  </div>
+  <A11yPanel />
+</div>
+  <div class="stripe deco" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+  <div class="wrap bar">
+    <a class="brand" href="/" aria-label={`${settings.title || 'Disability Working Group'}: home`}>
       {
         settings.logo?.asset ? (
-          <img src={imageUrl(settings.logo, 96, 96)} width="48" height="48" alt="" />
+          <img src={imageUrl(settings.logo, 440)} width="194" height="52" alt="" fetchpriority="high" />
         ) : (
-          <img src="/favicon.svg" width="48" height="48" alt="" />
+          <span>{settings.title || 'Disability Working Group Nigeria'}</span>
         )
       }
-      <span>
-        {settings.title || 'Disability Working Group Nigeria'}
-        {settings.tagline && <small>{settings.tagline}</small>}
-      </span>
     </a>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" hidden>
-      Menu
+      <Icon name="menu" />Menu
     </button>
     <nav class="site-nav" id="site-nav" aria-label="Main" data-open="false">
       <ul>
@@ -49,6 +65,7 @@ const isCurrent = (href: string) => path === href || path.startsWith(href)
             </li>
           ))
         }
+        <li class="nav-cta"><a href="/members/join/" aria-current={path.startsWith('/members/join') ? 'page' : undefined}>Join DWG</a></li>
       </ul>
     </nav>
   </div>
@@ -60,17 +77,13 @@ const isCurrent = (href: string) => path === href || path.startsWith(href)
     var nav = document.getElementById('site-nav')
     if (!btn || !nav) return
     btn.hidden = false
-    btn.addEventListener('click', function () {
-      var open = btn.getAttribute('aria-expanded') === 'true'
-      btn.setAttribute('aria-expanded', String(!open))
-      nav.setAttribute('data-open', String(!open))
-    })
+    function set(open) {
+      btn.setAttribute('aria-expanded', String(open))
+      nav.setAttribute('data-open', String(open))
+    }
+    btn.addEventListener('click', function () { set(btn.getAttribute('aria-expanded') !== 'true') })
     document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && btn.getAttribute('aria-expanded') === 'true') {
-        btn.setAttribute('aria-expanded', 'false')
-        nav.setAttribute('data-open', 'false')
-        btn.focus()
-      }
+      if (e.key === 'Escape' && btn.getAttribute('aria-expanded') === 'true') { set(false); btn.focus() }
     })
   })()
 </script>

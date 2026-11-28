@@ -15,7 +15,7 @@ interface Props {
 const settings = await getSettings()
 const siteName = settings.title || 'Disability Working Group Nigeria'
 const {title, description, image, noindex = false} = Astro.props
-const fullTitle = title ? `${title} | ${settings.shortName || 'DWG'} Nigeria` : siteName
+const fullTitle = title ? `${title} | ${settings.shortName || 'DWG'} Nigeria` : `${siteName}: coordinating disability inclusion`
 const desc =
   description ||
   settings.description ||
@@ -41,8 +41,21 @@ const ogImage = image || (settings.logo?.asset ? imageUrl(settings.logo, 1200, 6
     {ogImage && <meta property="og:image" content={ogImage} />}
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <meta name="theme-color" content="#0b4f8a" />
-    <script is:inline>document.documentElement.classList.add('js')</script>
+    <link rel="preload" href="/fonts/atkinson-hyperlegible-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <meta name="theme-color" content="#3e2683" />
+    <!-- Apply saved accessibility preferences before first paint (no flash) -->
+    <script is:inline>
+      ;(function () {
+        var d = document.documentElement
+        d.classList.add('js')
+        try {
+          var p = JSON.parse(localStorage.getItem('dwg-a11y') || '{}')
+          ;['text', 'contrast', 'spacing', 'links'].forEach(function (k) {
+            if (p[k]) d.setAttribute('data-' + k, p[k])
+          })
+        } catch (e) {}
+      })()
+    </script>
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to main content</a>

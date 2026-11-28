@@ -1,119 +1,257 @@
 ---
 import Base from '../layouts/Base.astro'
 import Cards from '../components/Cards.astro'
+import Icon from '../components/Icon.astro'
 import SanityImage from '../components/SanityImage.astro'
 import {getEvents, getHome, getOrgs, getPosts} from '../lib/queries'
-import {formatDate, isUpcoming} from '../lib/format'
+import {formatBytes, isUpcoming} from '../lib/format'
 
-const [home, posts, events, members] = await Promise.all([getHome(), getPosts(3), getEvents(), getOrgs('member')])
-const upcoming = events.filter((e) => isUpcoming(e.start, e.end)).reverse().slice(0, 3)
+const [home, posts, events, members, partners] = await Promise.all([
+  getHome(),
+  getPosts(3),
+  getEvents(),
+  getOrgs('member'),
+  getOrgs('partner'),
+])
+const upcoming = events.filter((e) => isUpcoming(e.start, e.end)).reverse()
+const eventList = (upcoming.length ? upcoming : events).slice(0, 3)
 const stats = (home.stats || []).filter((s) => s.value && s.source && s.asOf)
+const statSources = [...new Set(stats.map((s) => `${s.source} (${new Date(s.asOf).getFullYear()})`))]
+const icons = ['shield', 'learn', 'chart', 'book', 'hand']
+const states = new Set(members.flatMap((m) => m.states || []))
+const featured = home.featuredResources?.[0]
+const moreResources = home.featuredResources?.slice(1) || []
+const heading = home.heroHeading || 'Empowering abilities, embracing inclusion'
+// Emphasise the last two words of the heading
+const words = heading.split(' ')
+const head1 = words.slice(0, -2).join(' ')
+const head2 = words.slice(-2).join(' ')
 ---
 
 <Base>
   <section class="hero" aria-labelledby="hero-title">
-    <div class="wrap hero-grid">
+    <div class="wrap">
       <div>
-        <h1 id="hero-title">{home.heroHeading || 'Disability Working Group Nigeria'}</h1>
-        <p>
-          {
-            home.heroText ||
-              'A network of organisations of persons with disabilities, NGOs, UN agencies and government working for disability inclusion in humanitarian and development response.'
-          }
+        <p class="eyebrow">Disability Working Group · Nigeria</p>
+        <h1 id="hero-title">{head1} <em>{head2}</em></h1>
+        <p class="lead">
+          {home.heroText ||
+            'A network of organisations of persons with disabilities, NGOs, UN agencies and government working for disability inclusion in humanitarian and development response.'}
         </p>
         <div class="btn-row">
-          <a class="btn" href="/members/join/">Become a member</a>
+          <a class="btn" href="/members/join/">Become a member <Icon name="arrow" /></a>
           <a class="btn btn--ghost" href="/resources/">Reports and resources</a>
         </div>
       </div>
-      <SanityImage image={home.heroImage} width={720} height={480} eager sizes="(max-width: 48rem) 100vw, 50vw" />
+      {
+        home.heroImage?.asset && (
+          <figure class="hero-media" style="margin:0">
+            <span class="deco deco-1" aria-hidden="true" />
+            <span class="deco deco-2" aria-hidden="true" />
+            <SanityImage image={home.heroImage} width={720} height={576} eager sizes="(max-width: 56rem) 100vw, 45vw" />
+            {members.length > 0 && (
+              <p class="hero-badge" aria-hidden="true">
+                <Icon name="users" />
+                <span>{members.length} member organisations</span>
+              </p>
+            )}
+          </figure>
+        )
+      }
     </div>
   </section>
 
-  <div class="wrap">
-    {
-      home.intro && (
-        <section aria-labelledby="who">
-          <h2 id="who">Who we are</h2>
-          <p class="prose">{home.intro}</p>
-          <p>
-            <a href="/about/">More about DWG</a>
-          </p>
-        </section>
-      )
-    }
+  {
+    home.intro && (
+      <section class="section" aria-labelledby="who">
+        <div class="wrap two-col">
+          <div>
+            <p class="eyebrow">Who we are</p>
+            <h2 id="who">A standing coordination group for disability inclusion</h2>
+            <p class="lead">{home.intro}</p>
+            <a class="link-arrow" href="/about/">More about DWG <Icon name="arrow" /></a>
+          </div>
+          <aside class="aside-box" aria-labelledby="glance">
+            <h2 id="glance">At a glance</h2>
+            <dl class="facts">
+              <dt>Members</dt>
+              <dd>{members.length} organisations</dd>
+              {states.size > 0 && (
+                <>
+                  <dt>States</dt>
+                  <dd>{[...states].sort().join(', ')}</dd>
+                </>
+              )}
+              <dt>Meets</dt>
+              <dd>Monthly, plus ad hoc meetings</dd>
+              <dt>Principle</dt>
+              <dd>Nothing about us without us</dd>
+            </dl>
+          </aside>
+        </div>
+      </section>
+    )
+  }
 
-    {
-      home.areasOfWork?.length ? (
-        <section aria-labelledby="areas">
-          <h2 id="areas">What we do</h2>
-          <ul class="grid" role="list">
-            {home.areasOfWork.map((a) => (
-              <li class="card">
+  {
+    home.areasOfWork?.length ? (
+      <section class="section section--tint" aria-labelledby="areas">
+        <div class="wrap">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">What we do</p>
+              <h2 id="areas">Five areas of work</h2>
+            </div>
+          </div>
+          <ul class="grid grid--3" role="list">
+            {home.areasOfWork.map((a, i) => (
+              <li class="card area">
+                <span class="icon">
+                  <Icon name={icons[i % icons.length]} />
+                </span>
                 <h3>{a.title}</h3>
                 {a.summary && <p>{a.summary}</p>}
               </li>
             ))}
           </ul>
-        </section>
-      ) : null
-    }
+        </div>
+      </section>
+    ) : null
+  }
 
-    {
-      stats.length > 0 && (
-        <section aria-labelledby="figures">
-          <h2 id="figures">Key figures</h2>
-          <ul class="stats" role="list">
+  {
+    stats.length > 0 && (
+      <section class="section band" aria-labelledby="figures">
+        <div class="wrap">
+          <p class="eyebrow">Evidence</p>
+          <h2 id="figures" style="color:#fff">What persons with disabilities told us</h2>
+          <ul class="figures" role="list">
             {stats.map((s) => (
               <li>
                 <strong>{s.value}</strong>
                 {s.label}
-                <small>
-                  Source: {s.source}, {formatDate(s.asOf, {day: undefined})}
-                </small>
               </li>
             ))}
           </ul>
-        </section>
-      )
-    }
-
-    <section aria-labelledby="latest-news">
-      <h2 id="latest-news">Latest news</h2>
-      {posts.length ? <Cards kind="post" items={posts} /> : <p class="empty">News will appear here.</p>}
-      <p><a href="/news/">All news</a></p>
-    </section>
-
-    {
-      upcoming.length > 0 && (
-        <section aria-labelledby="upcoming">
-          <h2 id="upcoming">Upcoming events</h2>
-          <Cards kind="event" items={upcoming} />
-          <p>
-            <a href="/events/">All events</a>
+          <p class="src">
+            Source: {statSources.join('; ')}. <a href="/resources/">Read the reports</a>.
           </p>
-        </section>
-      )
-    }
+        </div>
+      </section>
+    )
+  }
 
-    {
-      home.featuredResources?.length ? (
-        <section aria-labelledby="featured">
-          <h2 id="featured">Featured resources</h2>
-          <Cards kind="resource" items={home.featuredResources} />
-        </section>
-      ) : null
-    }
+  {
+    featured && (
+      <section class="section" aria-labelledby="featured">
+        <div class="wrap">
+          <div class="feature">
+            <div>
+              <SanityImage image={featured.cover} width={560} height={420} sizes="(max-width: 52rem) 100vw, 40vw" />
+            </div>
+            <div>
+              <span class="tag tag--maroon">Featured report</span>
+              <h2 id="featured" style="margin-top:.75rem">{featured.title}</h2>
+              {featured.summary && <p>{featured.summary}</p>}
+              <div class="btn-row">
+                <a class="btn" href={`/resources/${featured.slug}/`}>View report <Icon name="arrow" /></a>
+                {featured.fileUrl && (
+                  <a class="btn btn--ghost" href={`${featured.fileUrl}?dl=`} download>
+                    <Icon name="download" />
+                    Download {(featured.fileExt || '').toUpperCase()} ({formatBytes(featured.fileSize)})
+                  </a>
+                )}
+              </div>
+              {moreResources.length > 0 && (
+                <ul class="list-plain" style="margin-top:var(--s3)">
+                  {moreResources.map((r) => (
+                    <li>
+                      <a class="link-arrow" href={`/resources/${r.slug}/`}>
+                        {r.title} <Icon name="arrow" />
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </div>
+        </div>
+      </section>
+    )
+  }
 
-    {
-      members.length > 0 && (
-        <section aria-labelledby="members">
-          <h2 id="members">Our members</h2>
-          <p>
-            {members.length} organisations are members of DWG. <a href="/members/">See the member directory</a>.
-          </p>
-        </section>
-      )
-    }
-  </div>
+  {
+    posts.length > 0 && (
+      <section class="section section--warm" aria-labelledby="latest-news">
+        <div class="wrap">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">News</p>
+              <h2 id="latest-news">Latest from DWG</h2>
+            </div>
+            <a class="link-arrow" href="/news/">All news <Icon name="arrow" /></a>
+          </div>
+          <Cards kind="post" items={posts} />
+        </div>
+      </section>
+    )
+  }
+
+  {
+    eventList.length > 0 && (
+      <section class="section" aria-labelledby="events">
+        <div class="wrap">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">Events</p>
+              <h2 id="events">{upcoming.length ? 'Upcoming events' : 'Recent events'}</h2>
+            </div>
+            <a class="link-arrow" href="/events/">All events <Icon name="arrow" /></a>
+          </div>
+          <Cards kind="event" items={eventList} />
+        </div>
+      </section>
+    )
+  }
+
+  {
+    members.length > 0 && (
+      <section class="section section--tint" aria-labelledby="members">
+        <div class="wrap">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">Our network</p>
+              <h2 id="members">Members and partners</h2>
+              <p>Organisations of persons with disabilities, NGOs, UN agencies and government working together.</p>
+            </div>
+            <a class="link-arrow" href="/members/">Member directory <Icon name="arrow" /></a>
+          </div>
+          <ul class="logo-wall" role="list">
+            {[...members, ...partners.filter((p) => !p.roles.includes('member'))]
+              .filter((o, i, a) => o.logo?.asset && a.findIndex((x) => x.logo?.asset?._ref === o.logo?.asset?._ref) === i)
+              .map((o) => (
+                <li>
+                  <SanityImage image={{...o.logo, alt: o.name}} width={240} sizes="168px" />
+                </li>
+              ))}
+          </ul>
+        </div>
+      </section>
+    )
+  }
+
+  <section class="section" aria-labelledby="join">
+    <div class="wrap">
+      <div class="cta">
+        <div>
+          <h2 id="join">Work on disability inclusion in Nigeria?</h2>
+          <p>Join DWG to coordinate with other organisations, share data and tools, and make sure persons with disabilities shape the response.</p>
+        </div>
+        <div class="btn-row">
+          <a class="btn btn--light" href="/members/join/">Become a member</a>
+          <a class="btn btn--outline-light" href="/contact/">Contact us</a>
+        </div>
+      </div>
+    </div>
+  </section>
 </Base>

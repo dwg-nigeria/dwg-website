@@ -1,29 +1,35 @@
 ---
 import Base from '../../layouts/Base.astro'
+import PageHero from '../../components/PageHero.astro'
 import SanityImage from '../../components/SanityImage.astro'
 import {getPeople} from '../../lib/queries'
 
 const people = await getPeople()
+const initials = (n: string) =>
+  n.replace(/^(Mrs?\.|Ms\.|Dr\.)\s*/i, '').split(/\s+/).filter((w) => /^[A-Z]/.test(w)).slice(0, 2).map((w) => w[0]).join('')
 ---
 
 <Base title="Leadership" description="DWG Nigeria coordinating team.">
-  <div class="wrap">
-    <nav aria-label="Breadcrumb" class="meta"><a href="/about/">About</a></nav>
-    <header class="page-head">
-      <h1>Leadership</h1>
-      <p>DWG is coordinated by volunteers from member organisations.</p>
-    </header>
+  <PageHero eyebrow="About" title="Coordinating team" lead="DWG is coordinated by volunteers from member organisations." crumbs={[{href: '/about/', label: 'About'}]}>
+    <ul class="subnav" style="margin:var(--s3) 0 0">
+      <li><a href="/about/">Overview</a></li>
+      <li><a href="/about/leadership/" aria-current="page">Leadership</a></li>
+      <li><a href="/about/faqs/">FAQs</a></li>
+      <li><a href="/members/">Members</a></li>
+    </ul>
+  </PageHero>
+  <div class="wrap page-body">
     {
       people.length ? (
-        <ul class="grid" role="list">
+        <ul class="grid grid--3" role="list">
           {people.map((p) => (
             <li class="card person">
-              <SanityImage image={p.photo} width={224} height={224} sizes="112px" />
-              <h2 style="font-size: var(--step-1); margin: 0;">{p.name}</h2>
-              <p class="meta">
-                {p.role}
-                {p.organisation && <>, {p.organisation}</>}
-              </p>
+              <div class="avatar" aria-hidden="true">
+                {p.photo?.asset ? <SanityImage image={{...p.photo, alt: ''}} width={192} height={192} sizes="96px" /> : initials(p.name)}
+              </div>
+              <h2 style="font-size:var(--fs-h3);margin:0">{p.name}</h2>
+              <p class="role">{p.role}</p>
+              {p.organisation && <p class="meta">{p.organisation}</p>}
               {p.bio && <p>{p.bio}</p>}
             </li>
           ))}

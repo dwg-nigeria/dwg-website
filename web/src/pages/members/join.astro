@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro'
 import Form from '../../components/Form.astro'
+import PageHero from '../../components/PageHero.astro'
 import RichText from '../../components/RichText.astro'
 import {getPage, getSettings} from '../../lib/queries'
 
@@ -9,24 +10,24 @@ const formId = import.meta.env.PUBLIC_FORMSPREE_MEMBERSHIP_ID
 ---
 
 <Base title={page?.title || 'Become a member'} description={page?.seoDescription || page?.summary}>
-  <div class="wrap">
-    <header class="page-head">
-      <h1>{page?.title || 'Become a member'}</h1>
-      {page?.summary && <p>{page.summary}</p>}
-    </header>
-    <RichText value={page?.body} />
-    {!page?.body && <p class="empty">Membership criteria will be published here.</p>}
-
-    <h2>Express interest</h2>
-    {
-      formId ? (
-        <Form formId={formId} kind="membership" subject="DWG membership enquiry" />
-      ) : (
-        <p>
-          Email the DWG secretariat
-          {settings.email ? <> at <a href={`mailto:${settings.email}?subject=DWG%20membership`}>{settings.email}</a></> : ' through the contact page'}.
-        </p>
-      )
-    }
+  <PageHero eyebrow="Membership" title={page?.title || 'Become a member'} lead={page?.summary} crumbs={[{href: '/members/', label: 'Members'}]} />
+  <div class="wrap page-body two-col">
+    <div>
+      <RichText value={page?.body} />
+      {!page?.body && <p class="empty">Membership criteria will be published here.</p>}
+    </div>
+    <aside class="aside-box" aria-labelledby="eoi">
+      <h2 id="eoi">Express interest</h2>
+      {
+        formId ? (
+          <Form formId={formId} kind="membership" subject="DWG membership enquiry" />
+        ) : (
+          <>
+            <p>Email the DWG secretariat with your organisation’s name, the states where you work and a short description of your disability inclusion work.</p>
+            {settings.email && <p><a class="btn" href={`mailto:${settings.email}?subject=DWG%20membership%20enquiry`}>Email the secretariat</a></p>}
+          </>
+        )
+      }
+    </aside>
   </div>
 </Base>

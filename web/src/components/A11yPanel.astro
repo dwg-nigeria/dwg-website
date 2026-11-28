@@ -1,0 +1,94 @@
+---
+/**
+ * Accessibility settings: text size, high contrast, wider spacing (WCAG 1.4.12), underlined links.
+ * Saved in this browser only (localStorage). Works with keyboard and screen readers;
+ * Escape closes and returns focus to the button.
+ */
+---
+
+<section id="a11y-panel" class="a11y-panel" aria-labelledby="a11y-title" hidden>
+  <h2 id="a11y-title">Accessibility settings</h2>
+  <p class="meta">Saved on this device. Your browser and screen reader settings still apply.</p>
+
+  <fieldset>
+    <legend>Text size</legend>
+    <div class="seg" data-pref="text">
+      <button type="button" data-value="" aria-pressed="true">Default</button>
+      <button type="button" data-value="lg" aria-pressed="false">Large</button>
+      <button type="button" data-value="xl" aria-pressed="false">Larger</button>
+      <button type="button" data-value="xxl" aria-pressed="false">Largest</button>
+    </div>
+  </fieldset>
+
+  <button type="button" class="switch" data-toggle="contrast" data-on="high" aria-pressed="false">
+    <span>High contrast</span><span aria-hidden="true">Off</span>
+  </button>
+  <button type="button" class="switch" data-toggle="spacing" data-on="wide" aria-pressed="false">
+    <span>Wider text spacing</span><span aria-hidden="true">Off</span>
+  </button>
+  <button type="button" class="switch" data-toggle="links" data-on="underline" aria-pressed="false">
+    <span>Underline all links</span><span aria-hidden="true">Off</span>
+  </button>
+
+  <p style="margin:0">
+    <button type="button" class="reset" data-reset>Reset to default</button>
+    · <a href="/accessibility/">Accessibility statement</a>
+  </p>
+  <p class="visually-hidden" aria-live="polite" data-a11y-status></p>
+</section>
+
+<script is:inline>
+  ;(function () {
+    var KEY = 'dwg-a11y'
+    var root = document.documentElement
+    var btn = document.querySelector('.a11y-toggle')
+    var panel = document.getElementById('a11y-panel')
+    var status = panel && panel.querySelector('[data-a11y-status]')
+    if (!btn || !panel) return
+
+    function load() { try { return JSON.parse(localStorage.getItem(KEY) || '{}') } catch (e) { return {} } }
+    function save(p) { try { localStorage.setItem(KEY, JSON.stringify(p)) } catch (e) {} }
+    var prefs = load()
+
+    function apply() {
+      ;['text', 'contrast', 'spacing', 'links'].forEach(function (k) {
+        if (prefs[k]) root.setAttribute('data-' + k, prefs[k])
+        else root.removeAttribute('data-' + k)
+      })
+      panel.querySelectorAll('[data-pref="text"] button').forEach(function (b) {
+        b.setAttribute('aria-pressed', String((prefs.text || '') === b.dataset.value))
+      })
+      panel.querySelectorAll('[data-toggle]').forEach(function (b) {
+        var on = prefs[b.dataset.toggle] === b.dataset.on
+        b.setAttribute('aria-pressed', String(on))
+        b.lastElementChild.textContent = on ? 'On' : 'Off'
+      })
+    }
+
+    panel.addEventListener('click', function (e) {
+      var t = e.target.closest('button')
+      if (!t) return
+      if (t.closest('[data-pref="text"]')) { prefs.text = t.dataset.value; status.textContent = 'Text size: ' + t.textContent }
+      else if (t.dataset.toggle) {
+        var k = t.dataset.toggle
+        prefs[k] = prefs[k] === t.dataset.on ? '' : t.dataset.on
+        status.textContent = t.firstElementChild.textContent + (prefs[k] ? ' on' : ' off')
+      } else if (t.hasAttribute('data-reset')) { prefs = {}; status.textContent = 'Settings reset' }
+      save(prefs); apply()
+    })
+
+    function open(v) {
+      panel.hidden = !v
+      btn.setAttribute('aria-expanded', String(v))
+      if (v) panel.querySelector('button').focus()
+    }
+    btn.addEventListener('click', function () { open(panel.hidden) })
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && !panel.hidden) { open(false); btn.focus() }
+    })
+    document.addEventListener('click', function (e) {
+      if (!panel.hidden && !panel.contains(e.target) && !btn.contains(e.target)) open(false)
+    })
+    apply()
+  })()
+</script>
